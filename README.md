@@ -180,7 +180,7 @@ go mod tidy
          "type": "go",
          "request": "launch",
          "mode": "auto",
-         "program": "${workspaceFolder}/cmd/main.go",
+         "program": "${workspaceFolder}/backend/cmd/main.go",
          "env": {
            "SECRETS_ARN": "ai-agent-dev-secret-secrets",
            "GIN_MODE": "debug"
@@ -191,7 +191,7 @@ go mod tidy
          "type": "go",
          "request": "launch",
          "mode": "auto",
-         "program": "${workspaceFolder}/cmd/migrate/main.go",
+         "program": "${workspaceFolder}/backend/cmd/migrate/main.go",
          "env": {
            "SECRETS_ARN": "ai-agent-dev-secret-secrets",
            "GIN_MODE": "debug",
@@ -234,8 +234,8 @@ You can run the full stack locally using LocalStack to emulate AWS services. Pos
 3. In a separate terminal, apply Terraform resources against LocalStack using `tflocal`:
    ```bash
    cd .tf
-   tflocal init
-   tflocal apply
+   S3_HOSTNAME=localhost tflocal init
+   S3_HOSTNAME=localhost tflocal apply
    cd ..
    ```
 
@@ -270,7 +270,7 @@ You can run the full stack locally using LocalStack to emulate AWS services. Pos
      "type": "go",
      "request": "launch",
      "mode": "auto",
-     "program": "${workspaceFolder}/cmd/migrate/main.go",
+     "program": "${workspaceFolder}/backend/cmd/migrate/main.go",
      "env": {
        "SECRETS_ARN": "ai-agent-lambda-test-secret-secrets",
        "GIN_MODE": "debug",
@@ -334,7 +334,7 @@ Adapt the config below to match your set Environment variables.
       "type": "go",
       "request": "launch",
       "mode": "auto",
-      "program": "${workspaceFolder}/cmd/main.go",
+      "program": "${workspaceFolder}/backend/cmd/main.go",
       "env": {
         "SECRETS_ARN": "ai-agent-dev-secret-secrets",
         "GIN_MODE": "debug"
@@ -345,7 +345,7 @@ Adapt the config below to match your set Environment variables.
       "type": "go",
       "request": "launch",
       "mode": "auto",
-      "program": "${workspaceFolder}/cmd/migrate/main.go",
+      "program": "${workspaceFolder}/backend/cmd/migrate/main.go",
       "env": {
         "SECRETS_ARN": "ai-agent-dev-secret-secrets",
         "GIN_MODE": "debug",
