@@ -1,6 +1,6 @@
 # Makefile
 
-.PHONY: build clean deploy invoke-health lint deps
+.PHONY: build lint deps
 
 # Install dependencies
 deps:
@@ -10,12 +10,6 @@ deps:
 lint:
 	golangci-lint run ./...
 
-# Terraform
 build:
-	cd .tf && terraform init
-
-plan:
-	cd .tf && terraform plan -out=tfplan.plan
-
-apply:
-	cd .tf && terraform apply tfplan.plan
+	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o ./.build/bootstrap ./cmd/main.go
+	zip -j ./.build/archive.zip ./.build/bootstrap
