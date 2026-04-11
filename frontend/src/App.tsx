@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
+import BookRecommendPage from './pages/BookRecommendPage'
 import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
@@ -10,6 +11,8 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/book" element={<Navigate to="/book/recommend" replace />} />
+          <Route path="/book/recommend" element={<BookRecommendPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>

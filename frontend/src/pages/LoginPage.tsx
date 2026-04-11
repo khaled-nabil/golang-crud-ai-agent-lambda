@@ -12,9 +12,9 @@ import {
 } from '@mui/material'
 
 const USER_LIST: { email: string; id: string }[] = [
-  { email: 'alice@example.com', id: 'user-001' },
-  { email: 'bob@example.com', id: 'user-002' },
-  { email: 'charlie@example.com', id: 'user-003' },
+  { email: 'alice@example.com', id: '54a2e6bd-2ad5-4674-8963-15725c01d1da' },
+  { email: 'bob@example.com', id: '34a2e6bc-2ad5-4674-8963-15725c01d1d2' },
+  { email: 'charlie@example.com', id: '14a2e6bd-2ad5-4674-5963-15725c01d1dg' },
 ]
 
 interface LoginFormValues {
