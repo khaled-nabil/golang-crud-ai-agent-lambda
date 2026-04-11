@@ -20,6 +20,11 @@ variable "go_app_path" {
   type        = string
 }
 
+variable "go_app_entry" {
+  description = "The entry point for the Go application."
+  type        = string
+}
+
 variable "binary_path" {
   description = "The output path for the zipped Lambda function."
   type        = string
