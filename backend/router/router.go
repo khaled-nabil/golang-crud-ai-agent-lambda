@@ -3,6 +3,7 @@ package router
 import (
 	"ai-agent/handler"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
@@ -23,6 +24,13 @@ func New(
 }
 
 func (r *Router) Route() {
+	r.Gin.Use(cors.New(cors.Config{
+		AllowOrigins:     []string{"http://localhost:5173"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
+		AllowCredentials: true,
+	}))
+
 	v1group := r.Gin.Group("/api/v1")
 
 	v1group.
