@@ -66,3 +66,9 @@ variable "aws_region" {
   description = "The AWS region where resources will be deployed."
   type        = string
 }
+
+variable "ollama_host" {
+  description = "Ollama server host URL."
+  type        = string
+  default     = "http://ollama:11434"
+}

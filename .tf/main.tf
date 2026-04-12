@@ -39,7 +39,7 @@ module "ai-agent-lambda" {
 
   app_name     = "ai-agent"
   go_app_path  = "${path.module}/../backend"
-  go_app_entry = "/cmd/main.go"
+  go_app_entry = "/cmd/lambda-handler/main.go"
   binary_path  = "${path.module}/../backend/.build/bootstrap"
   archive_path = "${path.module}/../backend/.build/archive.zip"
 

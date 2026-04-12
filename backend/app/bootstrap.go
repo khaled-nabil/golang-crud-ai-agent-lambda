@@ -30,10 +30,18 @@ func NewEngine() (*gin.Engine, error) {
 		return nil, fmt.Errorf("failed to initialize Gemini: %w", err)
 	}
 
+	fmt.Printf("Gemini client initialized with model: %v\n", geminiClient)
+
 	ollamaClient, err := ollama.NewOllama()
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize Ollama: %w", err)
 	}
+
+	v, err := ollamaClient.EmbedSearchQuery("fdsa")
+	if err != nil {
+		return nil, fmt.Errorf("failed to embed search query: %w", err)
+	}
+	fmt.Printf("Ollama client initialized with model: %v\n", v)
 
 	repository, err := db.NewPostgresRepo(appConfig)
 	if err != nil {

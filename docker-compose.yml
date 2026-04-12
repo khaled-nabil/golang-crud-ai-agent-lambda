@@ -7,6 +7,9 @@ services:
       - "127.0.0.1:4510-4559:4510-4559"
     environment:
       - DEBUG=${DEBUG:-0}
+      - LAMBDA_DOCKER_NETWORK=ai-agent-network
+    networks:
+      - ai-agent-network
     volumes:
       - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock"
@@ -26,6 +29,8 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./postgres/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - ai-agent-network
 
   ollama:
     image: ollama/ollama:latest
@@ -35,6 +40,8 @@ services:
     volumes:
       - ollama_storage:/root/.ollama
     restart: unless-stopped
+    networks:
+      - ai-agent-network
 
   ollama-pull-model:
     image: curlimages/curl:latest
@@ -45,6 +52,12 @@ services:
     command: >
       -c "sleep 5;
       curl -X POST http://ollama:11434/api/pull -d '{\"name\": \"nomic-embed-text\"}'"
+    networks:
+      - ai-agent-network
+
+networks:
+  ai-agent-network:
+    name: ai-agent-network
 
 volumes:
   pgdata:

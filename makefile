@@ -1,4 +1,4 @@
-.PHONY: init plan apply localinit localplan localapply
+.PHONY: init plan apply linit lplan lapply ldeploy
 
 # Terraform
 init:
@@ -10,11 +10,14 @@ plan:
 apply:
 	cd .tf && terraform apply tfplan.plan
 
-localinit:
+linit:
 	cd .tf && S3_HOSTNAME=localhost tflocal init
 
-localplan:
+lplan:
 	cd .tf && S3_HOSTNAME=localhost tflocal plan -out=tfplan.plan
 
-localapply:
+lapply:
 	cd .tf && S3_HOSTNAME=localhost tflocal apply tfplan.plan
+
+ldeploy:
+	make lplan && make lapply
