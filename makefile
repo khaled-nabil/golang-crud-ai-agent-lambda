@@ -11,7 +11,7 @@ apply:
 	cd .tf && terraform apply tfplan.plan
 
 linit:
-	cd .tf && S3_HOSTNAME=localhost tflocal init
+	cd .tf && S3_HOSTNAME=localhost tflocal init -backend-config="force_path_style=true" -reconfigure
 
 lplan:
 	cd .tf && S3_HOSTNAME=localhost tflocal plan -out=tfplan.plan
