@@ -31,7 +31,8 @@ resource "null_resource" "build_binary" {
   }
 
   provisioner "local-exec" {
-    command = "GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o ${var.binary_path} ${var.go_app_path}"
+    working_dir = "${var.go_app_path}"
+    command = "GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o ${var.binary_path} ${var.go_app_path}${var.go_app_entry}"
   }
 }
 
@@ -52,10 +53,6 @@ resource "aws_lambda_function" "ai_lambda_function" {
   runtime          = var.runtime
   memory_size      = var.memory_size
 
-  layers = [
-    "arn:aws:lambda:${var.aws_region}:753240598075:layer:LambdaAdapterLayerX86:23"
-  ]
-
   tags = {
     Environment = var.environment
     Application = var.app_name
@@ -65,7 +62,7 @@ resource "aws_lambda_function" "ai_lambda_function" {
     variables = {
       SECRETS_ARN  = var.secrets_arn
       GIN_MODE     = var.gin_mode
-      AWS_LWA_PORT = "8080"
+      OLLAMA_HOST  = var.ollama_host
     }
   }
 }

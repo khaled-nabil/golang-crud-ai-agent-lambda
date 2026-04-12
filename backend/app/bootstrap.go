@@ -1,7 +1,7 @@
-package main
+package app
 
 import (
-	"log"
+	"fmt"
 	"os"
 
 	"ai-agent/adapters/gemini"
@@ -10,34 +10,42 @@ import (
 	"ai-agent/handler"
 	"ai-agent/repositories/db"
 	"ai-agent/router"
-	"ai-agent/server"
 	"ai-agent/usecase"
 
 	"github.com/gin-gonic/gin"
 )
 
-func main() {
+// NewEngine wires all dependencies, registers routes, and returns a ready Gin engine.
+func NewEngine() (*gin.Engine, error) {
 	gin.SetMode(os.Getenv("GIN_MODE"))
 	engine := gin.New()
 
 	appConfig, err := secrets.NewSecretsManager()
 	if err != nil {
-		log.Fatalf("Failed to load secrets: %v", err)
+		return nil, fmt.Errorf("failed to load secrets: %w", err)
 	}
 
 	geminiClient, err := gemini.NewGeminiAdapter(appConfig)
 	if err != nil {
-		log.Fatalf("Failed to initialize Gemini: %v", err)
+		return nil, fmt.Errorf("failed to initialize Gemini: %w", err)
 	}
 
-	ollamaClient, errr := ollama.NewOllama()
-	if errr != nil {
-		log.Fatalf("Failed to initialize Ollama: %v", errr)
+	fmt.Printf("Gemini client initialized with model: %v\n", geminiClient)
+
+	ollamaClient, err := ollama.NewOllama()
+	if err != nil {
+		return nil, fmt.Errorf("failed to initialize Ollama: %w", err)
 	}
+
+	v, err := ollamaClient.EmbedSearchQuery("fdsa")
+	if err != nil {
+		return nil, fmt.Errorf("failed to embed search query: %w", err)
+	}
+	fmt.Printf("Ollama client initialized with model: %v\n", v)
 
 	repository, err := db.NewPostgresRepo(appConfig)
 	if err != nil {
-		log.Fatalf("Failed to initialize DB: %v", err)
+		return nil, fmt.Errorf("failed to initialize DB: %w", err)
 	}
 
 	chatRepo := db.NewChatRepository(repository)
@@ -54,9 +62,7 @@ func main() {
 	bh := handler.NewBookHandler(bookUsecase, geminiClient, domainUsecase, errorHandler)
 
 	r := router.New(engine, hh, ch, bh)
-	s := server.New(engine, r)
+	r.Route()
 
-	if err := s.Run(":8080"); err != nil {
-		log.Fatalf("Server failed: %v", err)
-	}
+	return engine, nil
 }

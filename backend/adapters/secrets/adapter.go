@@ -3,6 +3,7 @@ package secrets
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -29,6 +30,7 @@ func loadSecrets() (*AppConfig, error) {
 	ctx := context.Background()
 
 	secretsArn := os.Getenv("SECRETS_ARN")
+	fmt.Printf("Loading secrets from ARN:  %s\n", secretsArn)
 
 	cfg, err := config.LoadDefaultConfig(ctx)
 	if err != nil {
@@ -51,6 +53,8 @@ func loadSecrets() (*AppConfig, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	fmt.Printf("Successfully loaded secrets: %+v\n", appConfig)
 
 	return &appConfig, nil
 }

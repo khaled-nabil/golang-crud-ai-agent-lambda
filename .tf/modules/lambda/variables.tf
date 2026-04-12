@@ -20,6 +20,11 @@ variable "go_app_path" {
   type        = string
 }
 
+variable "go_app_entry" {
+  description = "The entry point for the Go application."
+  type        = string
+}
+
 variable "binary_path" {
   description = "The output path for the zipped Lambda function."
   type        = string
@@ -60,4 +65,10 @@ variable "gin_mode" {
 variable "aws_region" {
   description = "The AWS region where resources will be deployed."
   type        = string
+}
+
+variable "ollama_host" {
+  description = "Ollama server host URL."
+  type        = string
+  default     = "http://ollama:11434"
 }

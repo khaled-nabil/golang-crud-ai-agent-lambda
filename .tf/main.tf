@@ -38,9 +38,10 @@ module "ai-agent-lambda" {
   aws_region    = var.aws_region
 
   app_name     = "ai-agent"
-  go_app_path  = "${path.module}/../cmd/main.go"
-  binary_path  = "${path.module}/.build/bootstrap"
-  archive_path = "${path.module}/.build/archive.zip"
+  go_app_path  = "${path.module}/../backend"
+  go_app_entry = "/cmd/lambda-handler/main.go"
+  binary_path  = "${path.module}/../backend/.build/bootstrap"
+  archive_path = "${path.module}/../backend/.build/archive.zip"
 
   secrets_arn      = module.ai_agent_secrets.secret_arn
 }

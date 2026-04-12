@@ -52,3 +52,5 @@ tfplan.plan
 
 volume/
 __debug_**
+
+.build/

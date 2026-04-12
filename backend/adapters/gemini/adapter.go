@@ -173,6 +173,7 @@ func (g *GeminiAdapter) RecommendBookFromList(userPrompt, systemPrompt string, b
 			Properties: map[string]*genai.Schema{
 				"description": {
 					Type:        "string",
+					Example:     "The user is looking for science fiction books with strong female protagonists. They enjoy fast-paced plots and well-developed characters.",
 					Description: "Description of the set of books selected and the user's prompt",
 				},
 				"recommended_books": {

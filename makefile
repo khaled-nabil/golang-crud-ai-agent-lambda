@@ -1,17 +1,7 @@
-# Makefile
-
-.PHONY: build clean deploy invoke-health lint deps
-
-# Install dependencies
-deps:
-	go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
-
-# Run linter
-lint:
-	golangci-lint run ./...
+.PHONY: init plan apply linit lplan lapply ldeploy
 
 # Terraform
-build:
+init:
 	cd .tf && terraform init
 
 plan:
@@ -19,3 +9,15 @@ plan:
 
 apply:
 	cd .tf && terraform apply tfplan.plan
+
+linit:
+	cd .tf && S3_HOSTNAME=localhost tflocal init -backend-config="force_path_style=true" -reconfigure
+
+lplan:
+	cd .tf && S3_HOSTNAME=localhost tflocal plan -out=tfplan.plan
+
+lapply:
+	cd .tf && S3_HOSTNAME=localhost tflocal apply tfplan.plan
+
+ldeploy:
+	make lplan && make lapply
