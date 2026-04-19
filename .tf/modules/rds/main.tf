@@ -23,18 +23,6 @@ variable "db_name" {
   default     = "aiagentdb"
 }
 
-variable "db_username" {
-  description = "Database username"
-  type        = string
-  default     = "aiagentuser"
-}
-
-variable "db_password" {
-  description = "Database password"
-  type        = string
-  sensitive   = true
-}
-
 variable "vpc_id" {
   description = "VPC ID"
   type        = string
@@ -48,6 +36,18 @@ variable "subnet_ids" {
 variable "security_group_id" {
   description = "Security group for DB"
   type        = string
+}
+
+resource "random_password" "db_password" {
+  length  = 16
+  special = true
+}
+
+resource "random_string" "db_username" {
+  length  = 8
+  special = false
+  upper   = false
+  numeric = true
 }
 
 resource "aws_db_parameter_group" "pgvector" {
@@ -67,8 +67,8 @@ resource "aws_db_instance" "pgvector_db" {
   instance_class         = "db.t3.micro"
   allocated_storage      = 20
   db_name                = var.db_name
-  username               = var.db_username
-  password               = var.db_password
+  username               = random_string.db_username.result
+  password               = random_password.db_password.result
   parameter_group_name   = aws_db_parameter_group.pgvector.name
   vpc_security_group_ids = [var.security_group_id]
   db_subnet_group_name   = aws_db_subnet_group.pgvector.name
@@ -87,4 +87,13 @@ output "db_endpoint" {
 
 output "db_port" {
   value = aws_db_instance.pgvector_db.port
+}
+
+output "db_username" {
+  value = random_string.db_username.result
+}
+
+output "db_password" {
+  value     = random_password.db_password.result
+  sensitive = true
 }

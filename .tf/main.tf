@@ -29,6 +29,33 @@ provider "aws" {
   }
 }
 
+module "rds" {
+  source = "./modules/rds"
+
+  region             = var.aws_region
+  db_name            = var.db_name
+  vpc_id             = var.vpc_id
+  subnet_ids         = var.subnet_ids
+  security_group_id  = var.security_group_id
+}
+
+module "ai_agent_secrets" {
+  source     = "./modules/secret-manager"
+  depends_on = [module.rds]
+
+  function_name = var.function_name
+  environment   = var.environment
+
+  secret_name     = "${var.function_name}-${var.environment}-secret"
+  gemini_api_key  = var.gemini_api_key
+  model_id        = var.model_id
+  db_host         = module.rds.db_endpoint
+  db_port         = module.rds.db_port
+  db_name         = var.db_name
+  db_username     = module.rds.db_username
+  db_password     = module.rds.db_password
+}
+
 module "ai-agent-lambda" {
   source     = "./modules/lambda"
   depends_on = [module.ai_agent_secrets]
@@ -55,27 +82,6 @@ module "ai_agent_api_gateway" {
   lambda_function_name = module.ai-agent-lambda.function_name
   lambda_invoke_arn    = module.ai-agent-lambda.invoke_arn
   aws_region           = var.aws_region
-}
-
-module "ai_agent_secrets" {
-  source = "./modules/secret-manager"
-
-  function_name = var.function_name
-  environment   = var.environment
-
-  secret_name = "${var.function_name}-${var.environment}-secret"
-}
-
-module "rds" {
-  source = "./modules/rds"
-
-  region             = var.aws_region
-  db_name            = var.db_name
-  db_username        = var.db_username
-  db_password        = var.db_password
-  vpc_id             = var.vpc_id
-  subnet_ids         = var.subnet_ids
-  security_group_id  = var.security_group_id
 }
 
 output "lambda_function_url" {

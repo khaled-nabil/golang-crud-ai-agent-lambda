@@ -22,18 +22,6 @@ variable "db_name" {
   default     = "aiagentdb"
 }
 
-variable "db_username" {
-  description = "Database username"
-  type        = string
-  default     = "aiagentuser"
-}
-
-variable "db_password" {
-  description = "Database password"
-  type        = string
-  sensitive   = true
-}
-
 variable "vpc_id" {
   description = "VPC ID"
   type        = string
@@ -47,4 +35,17 @@ variable "subnet_ids" {
 variable "security_group_id" {
   description = "Security group for DB"
   type        = string
+}
+
+variable "gemini_api_key" {
+  description = "Gemini API key"
+  type        = string
+  default     = "localstack-placeholder"
+  sensitive   = true
+}
+
+variable "model_id" {
+  description = "Model ID"
+  type        = string
+  default     = "gemini-1.5-flash"
 }
