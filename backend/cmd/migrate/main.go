@@ -39,7 +39,7 @@ func main() {
 	}
 
 	dsn := fmt.Sprintf(
-		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
+		"postgres://%s:%s@%s:%s/%s?sslmode=require",
 		appConfig.DBUser,
 		appConfig.DBPassword,
 		appConfig.DBHost,

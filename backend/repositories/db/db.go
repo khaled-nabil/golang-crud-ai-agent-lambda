@@ -17,7 +17,7 @@ type (
 func NewPostgresRepo(config *secrets.AppConfig) (*PostgresRepo, error) {
 	ctx := context.Background()
 	dsn := fmt.Sprintf(
-		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
+		"postgres://%s:%s@%s:%s/%s?sslmode=require",
 		config.DBUser,
 		config.DBPassword,
 		config.DBHost,

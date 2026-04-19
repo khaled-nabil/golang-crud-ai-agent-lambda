@@ -66,7 +66,27 @@ module "ai_agent_secrets" {
   secret_name = "${var.function_name}-${var.environment}-secret"
 }
 
+module "rds" {
+  source = "./modules/rds"
+
+  region             = var.aws_region
+  db_name            = var.db_name
+  db_username        = var.db_username
+  db_password        = var.db_password
+  vpc_id             = var.vpc_id
+  subnet_ids         = var.subnet_ids
+  security_group_id  = var.security_group_id
+}
+
 output "lambda_function_url" {
   description = "The URL of the Lambda function."
   value       = module.ai-agent-lambda.lambda_function_url
+}
+
+output "db_endpoint" {
+  value = module.rds.db_endpoint
+}
+
+output "db_port" {
+  value = module.rds.db_port
 }

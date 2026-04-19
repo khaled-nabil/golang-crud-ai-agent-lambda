@@ -15,3 +15,36 @@ variable "environment" {
   type        = string
   default     = "dev"
 }
+
+variable "db_name" {
+  description = "Database name"
+  type        = string
+  default     = "aiagentdb"
+}
+
+variable "db_username" {
+  description = "Database username"
+  type        = string
+  default     = "aiagentuser"
+}
+
+variable "db_password" {
+  description = "Database password"
+  type        = string
+  sensitive   = true
+}
+
+variable "vpc_id" {
+  description = "VPC ID"
+  type        = string
+}
+
+variable "subnet_ids" {
+  description = "Subnet IDs for DB"
+  type        = list(string)
+}
+
+variable "security_group_id" {
+  description = "Security group for DB"
+  type        = string
+}
