@@ -1,16 +1,3 @@
-terraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.0"
-    }
-  }
-}
-
-provider "aws" {
-  region = var.region
-}
-
 variable "region" {
   description = "AWS region"
   type        = string
@@ -82,7 +69,7 @@ resource "aws_db_subnet_group" "pgvector" {
 }
 
 output "db_endpoint" {
-  value = aws_db_instance.pgvector_db.endpoint
+  value = aws_db_instance.pgvector_db.address
 }
 
 output "db_port" {

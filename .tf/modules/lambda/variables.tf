@@ -72,3 +72,15 @@ variable "ollama_host" {
   type        = string
   default     = "http://ollama:11434"
 }
+
+variable "vpc_subnet_ids" {
+  description = "List of subnet IDs for the Lambda function VPC configuration."
+  type        = list(string)
+  default     = []
+}
+
+variable "vpc_security_group_ids" {
+  description = "List of security group IDs for the Lambda function VPC configuration."
+  type        = list(string)
+  default     = []
+}

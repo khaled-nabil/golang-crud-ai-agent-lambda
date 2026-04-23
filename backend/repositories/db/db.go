@@ -4,6 +4,7 @@ import (
 	"ai-agent/adapters/secrets"
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -15,9 +16,11 @@ type (
 )
 
 func NewPostgresRepo(config *secrets.AppConfig) (*PostgresRepo, error) {
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
 	dsn := fmt.Sprintf(
-		"postgres://%s:%s@%s:%s/%s?sslmode=require",
+		"postgres://%s:%s@%s:%s/%s",
 		config.DBUser,
 		config.DBPassword,
 		config.DBHost,

@@ -29,14 +29,18 @@ provider "aws" {
   }
 }
 
+module "vpc" {
+  source = "./modules/vpc"
+}
+
 module "rds" {
   source = "./modules/rds"
 
   region             = var.aws_region
   db_name            = var.db_name
-  vpc_id             = var.vpc_id
-  subnet_ids         = var.subnet_ids
-  security_group_id  = var.security_group_id
+  vpc_id             = module.vpc.vpc_id
+  subnet_ids         = module.vpc.subnet_ids
+  security_group_id  = module.vpc.rds_security_group_id
 }
 
 module "ai_agent_secrets" {
@@ -71,6 +75,9 @@ module "ai-agent-lambda" {
   archive_path = "${path.module}/../backend/.build/archive.zip"
 
   secrets_arn      = module.ai_agent_secrets.secret_arn
+
+  vpc_subnet_ids         = module.vpc.subnet_ids
+  vpc_security_group_ids = [module.vpc.lambda_security_group_id]
 }
 
 module "ai_agent_api_gateway" {

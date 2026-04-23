@@ -22,21 +22,6 @@ variable "db_name" {
   default     = "aiagentdb"
 }
 
-variable "vpc_id" {
-  description = "VPC ID"
-  type        = string
-}
-
-variable "subnet_ids" {
-  description = "Subnet IDs for DB"
-  type        = list(string)
-}
-
-variable "security_group_id" {
-  description = "Security group for DB"
-  type        = string
-}
-
 variable "gemini_api_key" {
   description = "Gemini API key"
   type        = string
