@@ -38,7 +38,7 @@ variable "namespace_name" {
 variable "container_image" {
   description = "Container image for the Ollama service."
   type        = string
-  default     = "ollama/ollama:latest"
+  default     = "q1ltd/ollama-nomic-embed-text:latest"
 }
 
 variable "container_port" {
