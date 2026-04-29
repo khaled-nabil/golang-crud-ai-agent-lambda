@@ -4,6 +4,7 @@ import (
 	"ai-agent/adapters/secrets"
 	"context"
 	"fmt"
+	"net/url"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -21,8 +22,8 @@ func NewPostgresRepo(config *secrets.AppConfig) (*PostgresRepo, error) {
 
 	dsn := fmt.Sprintf(
 		"postgres://%s:%s@%s:%s/%s",
-		config.DBUser,
-		config.DBPassword,
+		url.QueryEscape(config.DBUser),
+		url.QueryEscape(config.DBPassword),
 		config.DBHost,
 		config.DBPort,
 		config.DBName,
