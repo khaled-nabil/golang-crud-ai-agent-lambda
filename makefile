@@ -1,4 +1,4 @@
-.PHONY: init plan apply linit lplan lapply ldeploy
+.PHONY: init plan apply linit lplan lapply ldeploy localstack
 
 # Terraform
 init:
@@ -21,3 +21,6 @@ lapply:
 
 ldeploy:
 	make lplan && make lapply
+
+localstack:
+	PERSISTENCE=1 LOCALSTACK_VOLUME_DIR=".localstack/state" localstack start -d
