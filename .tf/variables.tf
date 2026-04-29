@@ -15,3 +15,22 @@ variable "environment" {
   type        = string
   default     = "dev"
 }
+
+variable "db_name" {
+  description = "Database name"
+  type        = string
+  default     = "aiagentdb"
+}
+
+variable "gemini_api_key" {
+  description = "Gemini API key"
+  type        = string
+  default     = "localstack-placeholder"
+  sensitive   = true
+}
+
+variable "model_id" {
+  description = "Model ID"
+  type        = string
+  default     = "gemini-1.5-flash"
+}

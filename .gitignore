@@ -54,3 +54,4 @@ volume/
 __debug_**
 
 .build/
+.localstack/

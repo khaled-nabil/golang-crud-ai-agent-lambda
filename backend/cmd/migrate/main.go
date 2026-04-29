@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"net/url"
 	"os"
 
 	"ai-agent/adapters/secrets"
@@ -27,7 +28,6 @@ import (
 )
 
 func main() {
-	log.Println("Loading configuration...")
 	appConfig, err := secrets.NewSecretsManager()
 	if err != nil {
 		log.Fatalf("Failed to load config: %v", err)
@@ -39,9 +39,9 @@ func main() {
 	}
 
 	dsn := fmt.Sprintf(
-		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
-		appConfig.DBUser,
-		appConfig.DBPassword,
+		"postgres://%s:%s@%s:%s/%s",
+		url.QueryEscape(appConfig.DBUser),
+		url.QueryEscape(appConfig.DBPassword),
 		appConfig.DBHost,
 		appConfig.DBPort,
 		appConfig.DBName,
@@ -78,7 +78,7 @@ func main() {
 		log.Fatalf("DB_INSERTION_FILEPATH is not set")
 	}
 
-	if insertionDomain != "book" {
+	if insertionDomain == "book" {
 		createBooks(appConfig, filepath)
 	}
 }

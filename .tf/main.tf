@@ -29,9 +29,51 @@ provider "aws" {
   }
 }
 
+module "vpc" {
+  source = "./modules/vpc"
+}
+
+module "rds" {
+  source = "./modules/rds"
+
+  region            = var.aws_region
+  db_name           = var.db_name
+  vpc_id            = module.vpc.vpc_id
+  subnet_ids        = module.vpc.subnet_ids
+  security_group_id = module.vpc.rds_security_group_id
+}
+
+module "ai_agent_secrets" {
+  source     = "./modules/secret-manager"
+  depends_on = [module.rds]
+
+  function_name = var.function_name
+  environment   = var.environment
+
+  secret_name    = "${var.function_name}-${var.environment}-secret"
+  gemini_api_key = var.gemini_api_key
+  model_id       = var.model_id
+  db_host        = module.rds.db_endpoint
+  db_port        = module.rds.db_port
+  db_name        = var.db_name
+  db_username    = module.rds.db_username
+  db_password    = module.rds.db_password
+}
+
+module "ollama_service" {
+  source = "./modules/ollama-fargate"
+
+  app_name                 = "ollama"
+  environment              = var.environment
+  aws_region               = var.aws_region
+  vpc_id                   = module.vpc.vpc_id
+  subnet_ids               = module.vpc.subnet_ids
+  lambda_security_group_id = module.vpc.lambda_security_group_id
+}
+
 module "ai-agent-lambda" {
   source     = "./modules/lambda"
-  depends_on = [module.ai_agent_secrets]
+  depends_on = [module.ai_agent_secrets, module.ollama_service]
 
   function_name = var.function_name
   environment   = var.environment
@@ -43,7 +85,11 @@ module "ai-agent-lambda" {
   binary_path  = "${path.module}/../backend/.build/bootstrap"
   archive_path = "${path.module}/../backend/.build/archive.zip"
 
-  secrets_arn      = module.ai_agent_secrets.secret_arn
+  secrets_arn = module.ai_agent_secrets.secret_arn
+  ollama_host = module.ollama_service.service_url
+
+  vpc_subnet_ids         = module.vpc.subnet_ids
+  vpc_security_group_ids = [module.vpc.lambda_security_group_id]
 }
 
 module "ai_agent_api_gateway" {
@@ -57,16 +103,15 @@ module "ai_agent_api_gateway" {
   aws_region           = var.aws_region
 }
 
-module "ai_agent_secrets" {
-  source = "./modules/secret-manager"
-
-  function_name = var.function_name
-  environment   = var.environment
-
-  secret_name = "${var.function_name}-${var.environment}-secret"
-}
-
 output "lambda_function_url" {
   description = "The URL of the Lambda function."
   value       = module.ai-agent-lambda.lambda_function_url
+}
+
+output "db_endpoint" {
+  value = module.rds.db_endpoint
+}
+
+output "db_port" {
+  value = module.rds.db_port
 }

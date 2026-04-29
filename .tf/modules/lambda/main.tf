@@ -31,8 +31,8 @@ resource "null_resource" "build_binary" {
   }
 
   provisioner "local-exec" {
-    working_dir = "${var.go_app_path}"
-    command = "GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o ${var.binary_path} ${var.go_app_path}${var.go_app_entry}"
+    working_dir = var.go_app_path
+    command     = "GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o ${var.binary_path} ${var.go_app_path}${var.go_app_entry}"
   }
 }
 
@@ -60,10 +60,15 @@ resource "aws_lambda_function" "ai_lambda_function" {
 
   environment {
     variables = {
-      SECRETS_ARN  = var.secrets_arn
-      GIN_MODE     = var.gin_mode
-      OLLAMA_HOST  = var.ollama_host
+      SECRETS_ARN = var.secrets_arn
+      GIN_MODE    = var.gin_mode
+      OLLAMA_HOST = var.ollama_host
     }
+  }
+
+  vpc_config {
+    subnet_ids         = var.vpc_subnet_ids
+    security_group_ids = var.vpc_security_group_ids
   }
 }
 
