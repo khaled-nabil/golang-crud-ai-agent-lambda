@@ -32,35 +32,32 @@ It uses the Gin framework for routing and integrates with Google's Gemini AI mod
 
 ```mermaid
 graph TD
-    %% Nodes
     Client["Client"]
-    Gateway["Gateway"]
+    Gateway["API Gateway"]
     OAuth["OAuth Service"]
     Secrets["Secrets Manager"]
-    AIKB["AI Knowledge Base"]
-    
-    subgraph Localstack_AWS ["Localstack/AWS"]
+ 
+    subgraph AWS ["Localstack/AWS"]
         Gateway
         OAuth
         Secrets
-        
-        subgraph Lambda ["Lambda"]
-            AIKB
-        end
-        
-        subgraph Database_Group ["Postgres DB"]
-            DB_Box["Postgres DB"]
-            ChatHistory["Chat History"]
-            Embeddings["Embeddings"]
-            DomainModel["Domain Model"]
+
+        subgraph Network["VPC"]
+            subgraph PrivateSubnets["Private Subnets"]
+                AIKB["Lambda: AI Knowledge Base"]
+                Ollama["ECS Fargate: Ollama"]
+                SD["Service Discovery (Cloud Map DNS)"]
+                DB_Box["RDS Postgres (pgvector)"]
+            end
         end
     end
 
-    %% Connections
     Client --> Gateway
     Gateway --> OAuth
     Gateway --> AIKB
     AIKB --> Secrets
+    AIKB --> SD
+    SD --> Ollama
     AIKB --> DB_Box
 ```
 ## Technical Features
