@@ -5,7 +5,6 @@ import {
   IconButton,
   Toolbar,
   Tooltip,
-  Typography,
 } from '@mui/material'
 import LogoutIcon from '@mui/icons-material/Logout'
 
@@ -25,9 +24,9 @@ export default function DashboardPage() {
     <Box>
       <AppBar position="static">
         <Toolbar>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
+          <Box sx={{ typography: 'h6', flexGrow: 1 }}>
             Dashboard
-          </Typography>
+          </Box>
           <Tooltip title="Logout">
             <IconButton color="inherit" onClick={handleLogout} aria-label="logout">
               <LogoutIcon />
@@ -37,10 +36,10 @@ export default function DashboardPage() {
       </AppBar>
 
       <Box sx={{ p: 4 }}>
-        <Typography variant="h4">Welcome!</Typography>
-        <Typography variant="body1" color="text.secondary" mt={1}>
+        <Box sx={{ typography: 'h4' }}>Welcome!</Box>
+        <Box sx={{ typography: 'body1', color: 'text.secondary', mt: 1 }}>
           You are logged in.
-        </Typography>
+        </Box>
       </Box>
     </Box>
   )

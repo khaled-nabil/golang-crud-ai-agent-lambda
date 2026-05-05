@@ -12,7 +12,6 @@ import {
   Container,
   Divider,
   TextField,
-  Typography,
 } from '@mui/material'
 import MenuBookIcon from '@mui/icons-material/MenuBook'
 
@@ -56,20 +55,20 @@ function BookCard({ book }: { book: RecommendedBook }) {
       <CardContent>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
           <MenuBookIcon color="primary" />
-          <Typography variant="h6" component="span">
+          <Box sx={{ typography: 'h6', component: 'span' }}>
             {book.title}
-          </Typography>
+          </Box>
           <Chip label={book.genre} size="small" color="secondary" />
         </Box>
-        <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+        <Box sx={{ typography: 'subtitle2', color: 'text.secondary', mb: 1 }}>
           by {book.author}
-        </Typography>
-        <Typography variant="body2" sx={{ mb: 1 }}>
+        </Box>
+        <Box sx={{ typography: 'body2', mb: 1 }}>
           {book.summary}
-        </Typography>
-        <Typography variant="body2" color="primary.main">
+        </Box>
+        <Box sx={{ typography: 'body2', color: 'primary.main' }}>
           <strong>Why this book:</strong> {book.reason}
-        </Typography>
+        </Box>
       </CardContent>
     </Card>
   )
@@ -78,12 +77,12 @@ function BookCard({ book }: { book: RecommendedBook }) {
 function ResultSection({ entry }: { entry: HistoryEntry }) {
   return (
     <Box sx={{ mb: 4 }}>
-      <Typography variant="subtitle1" color="text.secondary" gutterBottom>
+      <Box sx={{ typography: 'subtitle1', color: 'text.secondary', mb: 2 }}>
         Prompt: <em>&quot;{entry.prompt}&quot;</em>
-      </Typography>
-      <Typography variant="body1" sx={{ mb: 2 }}>
+      </Box>
+      <Box sx={{ typography: 'body1', mb: 2 }}>
         {entry.data.description}
-      </Typography>
+      </Box>
       {entry.data.recommended_books.map((book, i) => (
         <BookCard key={i} book={book} />
       ))}
@@ -125,12 +124,12 @@ export default function BookRecommendPage() {
 
   return (
     <Container maxWidth="md" sx={{ py: 6 }}>
-      <Typography variant="h4" fontWeight={700} gutterBottom>
+      <Box sx={{ typography: 'h4', fontWeight: 700, mb: 2 }}>
         Request a book
-      </Typography>
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+        </Box>
+      <Box sx={{ typography: 'body1', color: 'text.secondary', mb: 4 }}>
         Describe what kind of book you&apos;re looking for and we&apos;ll recommend some for you.
-      </Typography>
+      </Box>
 
       <Box
         component="form"

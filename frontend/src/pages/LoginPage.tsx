@@ -7,7 +7,6 @@ import {
   Container,
   Paper,
   TextField,
-  Typography,
   Alert,
 } from '@mui/material'
 
@@ -51,9 +50,9 @@ export default function LoginPage() {
   return (
     <Container maxWidth="xs" sx={{ mt: 12 }}>
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
-        <Typography variant="h5" fontWeight={700} mb={3} textAlign="center">
+        <Box sx={{ typography: 'h5', fontWeight: 700, mb: 3, textAlign: 'center' }}>
           Sign in
-        </Typography>
+        </Box>
 
         {error && (
           <Alert
@@ -69,9 +68,7 @@ export default function LoginPage() {
           component="form"
           onSubmit={handleSubmit(onSubmit)}
           noValidate
-          display="flex"
-          flexDirection="column"
-          gap={2}
+          sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
         >
           <TextField
             label="Email"
