@@ -34,3 +34,27 @@ variable "model_id" {
   type        = string
   default     = "gemini-1.5-flash"
 }
+
+variable "frontend_bucket_name" {
+  description = "Optional S3 bucket name override for static frontend artifacts."
+  type        = string
+  default     = null
+}
+
+variable "frontend_price_class" {
+  description = "CloudFront price class for frontend distribution."
+  type        = string
+  default     = "PriceClass_100"
+}
+
+variable "frontend_default_root_object" {
+  description = "Default root object served by CloudFront for the frontend."
+  type        = string
+  default     = "index.html"
+}
+
+variable "frontend_use_oac" {
+  description = "Use CloudFront OAC for private S3 access. Set false if LocalStack OAC behavior is unavailable."
+  type        = bool
+  default     = true
+}
