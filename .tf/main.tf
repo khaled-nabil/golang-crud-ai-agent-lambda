@@ -106,7 +106,10 @@ module "ai_agent_api_gateway" {
 module "frontend_static_site" {
   source = "./modules/s3-cloudfront-frontend"
 
-  app_name            = "agent-frontend"
-  environment         = var.environment
-  frontend_bucket_name = var.frontend_bucket_name
+  app_name                 = "agent-frontend"
+  environment              = var.environment
+  frontend_bucket_name     = var.frontend_bucket_name
+  api_gateway_rest_api_id  = module.ai_agent_api_gateway.rest_api_id
+  api_gateway_stage_name   = module.ai_agent_api_gateway.stage_name
+  api_gateway_region       = var.aws_region
 }

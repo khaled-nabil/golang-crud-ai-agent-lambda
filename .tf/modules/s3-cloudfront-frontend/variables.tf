@@ -13,3 +13,21 @@ variable "frontend_bucket_name" {
   type        = string
   default     = null
 }
+
+variable "api_gateway_rest_api_id" {
+  description = "API Gateway REST API ID used to route /api/* through CloudFront."
+  type        = string
+  default     = null
+}
+
+variable "api_gateway_stage_name" {
+  description = "API Gateway stage name used as CloudFront origin_path."
+  type        = string
+  default     = null
+}
+
+variable "api_gateway_region" {
+  description = "AWS region for the API Gateway execute-api domain."
+  type        = string
+  default     = null
+}
