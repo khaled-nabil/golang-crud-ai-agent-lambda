@@ -118,13 +118,21 @@ Instead of using multiple endpoints per domain, the plan is to expose MCP server
   ```bash
   make init
   ```
-3. Plan and apply Terraform changes using your AWS profile:
+3. Plan and apply Terraform changes using your AWS profile (infrastructure only):
   ```bash
   AWS_PROFILE="PROFILE_NAME" make plan
   AWS_PROFILE="PROFILE_NAME" make apply
   ```
+  Terraform uses a local placeholder bootstrap at `.tf/assets/lambda/bootstrap.zip` only for initial Lambda creation.
+  After creation, Lambda code fields are ignored by Terraform to avoid overwriting binaries deployed through Makefile/CI.
 
-4. Verify frontend/backend edge endpoints created by Terraform:
+4. Deploy backend Lambda code separately via Makefile:
+   ```bash
+   AWS_PROFILE="PROFILE_NAME" make deploy-lambda
+   ```
+   Terraform provisions the Lambda resource, while this command builds and uploads the Go artifact.
+
+5. Verify frontend/backend edge endpoints created by Terraform:
    ```bash
    cd .tf
    terraform output -raw frontend_bucket_name
@@ -133,7 +141,7 @@ Instead of using multiple endpoints per domain, the plan is to expose MCP server
    ```
    `frontend_cloudfront_domain_name` is the public app entrypoint. CloudFront serves frontend files from S3 and forwards `/api/*` to API Gateway.
 
-5. <a name="rds-migrations"></a>Run database migrations (first time or whenever DB schema changes).
+6. <a name="rds-migrations"></a>Run database migrations (first time or whenever DB schema changes).
 
    You can either use VSCode or run the migrate command directly.
 
@@ -174,7 +182,7 @@ Instead of using multiple endpoints per domain, the plan is to expose MCP server
 
 After migrations complete successfully, the backend schema is ready.
 
-6. ***[OPTIONAL]*** Load mock books data. To enable book recommendations, run migrations again with insertion env vars:
+7. ***[OPTIONAL]*** Load mock books data. To enable book recommendations, run migrations again with insertion env vars:
 
 ```bash
 SECRETS_ARN="ai-agent-prod-secret-secrets" \
@@ -185,7 +193,7 @@ DB_INSERTION_FILEPATH="$(pwd)/backend/migrations/data/books.csv" \
 go run ./backend/cmd/migrate
 ```
 
-7. Deploy frontend static artifacts to the provisioned S3 bucket:
+8. Deploy frontend static artifacts to the provisioned S3 bucket:
 ```bash
 # Build frontend
 cd frontend

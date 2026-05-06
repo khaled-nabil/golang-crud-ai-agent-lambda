@@ -10,12 +10,6 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
-    archive = {
-      source = "hashicorp/archive"
-    }
-    null = {
-      source = "hashicorp/null"
-    }
   }
 }
 
@@ -79,11 +73,8 @@ module "ai-agent-lambda" {
   environment   = var.environment
   aws_region    = var.aws_region
 
-  app_name     = "ai-agent"
-  go_app_path  = "${path.module}/../backend"
-  go_app_entry = "/cmd/lambda-handler/main.go"
-  binary_path  = "${path.module}/../backend/.build/bootstrap"
-  archive_path = "${path.module}/../backend/.build/archive.zip"
+  app_name                 = "ai-agent"
+  placeholder_archive_path = "${path.module}/assets/lambda/bootstrap.zip"
 
   secrets_arn = module.ai_agent_secrets.secret_arn
   ollama_host = module.ollama_service.service_url
@@ -106,10 +97,10 @@ module "ai_agent_api_gateway" {
 module "frontend_static_site" {
   source = "./modules/s3-cloudfront-frontend"
 
-  app_name                 = "agent-frontend"
-  environment              = var.environment
-  frontend_bucket_name     = var.frontend_bucket_name
-  api_gateway_rest_api_id  = module.ai_agent_api_gateway.rest_api_id
-  api_gateway_stage_name   = module.ai_agent_api_gateway.stage_name
-  api_gateway_region       = var.aws_region
+  app_name                = "agent-frontend"
+  environment             = var.environment
+  frontend_bucket_name    = var.frontend_bucket_name
+  api_gateway_rest_api_id = module.ai_agent_api_gateway.rest_api_id
+  api_gateway_stage_name  = module.ai_agent_api_gateway.stage_name
+  api_gateway_region      = var.aws_region
 }

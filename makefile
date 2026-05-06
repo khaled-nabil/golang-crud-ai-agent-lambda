@@ -1,4 +1,6 @@
-.PHONY: init plan apply linit lplan lapply ldeploy localstack
+.PHONY: init plan apply deploy-lambda linit lplan lapply ldeploy localstack
+
+FUNCTION_NAME=ai-agent
 
 # Terraform
 init:
@@ -9,6 +11,10 @@ plan:
 
 apply:
 	cd .tf && terraform apply tfplan.plan
+
+deploy-lambda:
+	@if [ -z "$(FUNCTION_NAME)" ]; then echo "FUNCTION_NAME is required"; exit 1; fi
+	$(MAKE) -C backend deploy-lambda FUNCTION_NAME="$(FUNCTION_NAME)"
 
 linit:
 	cd .tf && S3_HOSTNAME=localhost tflocal init -backend-config="force_path_style=true" -reconfigure
