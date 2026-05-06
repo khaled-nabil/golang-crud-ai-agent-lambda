@@ -34,4 +34,4 @@ ldeploy:
 	make lplan && make lapply
 
 localstack:
-	PERSISTENCE=1 LOCALSTACK_VOLUME_DIR=".localstack/state" localstack start -d
+	DEBUG=1 EXTRA_CORS_ALLOWED_ORIGINS=http://localhost:5173 PERSISTENCE=1 LOCALSTACK_VOLUME_DIR=".localstack/state" localstack start -d

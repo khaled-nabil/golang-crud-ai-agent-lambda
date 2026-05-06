@@ -12,7 +12,7 @@ lint:
 
 build:
 	mkdir -p ./.build
-	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o ./.build/bootstrap ./cmd/main.go
+	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o ./.build/bootstrap ./cmd/lambda-handler/main.go
 	zip -j ./.build/archive.zip ./.build/bootstrap
 
 deploy-lambda: build
