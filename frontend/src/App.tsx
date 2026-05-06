@@ -4,20 +4,18 @@ import DashboardPage from './pages/DashboardPage'
 import BookRecommendPage from './pages/BookRecommendPage'
 import ProtectedRoute from './components/ProtectedRoute'
 
-function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/book" element={<Navigate to="/book/recommend" replace />} />
-          <Route path="/book/recommend" element={<BookRecommendPage />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
-    </BrowserRouter>
-  )
-}
+const App = () => (
+	<BrowserRouter>
+		<Routes>
+			<Route path="/login" element={<LoginPage />} />
+			<Route element={<ProtectedRoute />}>
+				<Route path="/dashboard" element={<DashboardPage />} />
+				<Route path="/book" element={<Navigate to="/book/recommend" replace />} />
+				<Route path="/book/recommend" element={<BookRecommendPage />} />
+			</Route>
+			<Route path="*" element={<Navigate to="/dashboard" replace />} />
+		</Routes>
+	</BrowserRouter>
+)
 
 export default App

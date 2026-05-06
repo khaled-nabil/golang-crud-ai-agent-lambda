@@ -1,13 +1,9 @@
 import { Navigate, Outlet } from 'react-router-dom'
+import { COOKIE_NAMES, useCookies } from '../utils/cookies'
 
-function getCookie(name: string): string | undefined {
-  const match = document.cookie
-    .split('; ')
-    .find((row) => row.startsWith(`${name}=`))
-  return match ? match.split('=')[1] : undefined
+const ProtectedRoute = () => {
+	const { cookies } = useCookies([COOKIE_NAMES.USER_ID])
+	return cookies[COOKIE_NAMES.USER_ID] ? <Outlet /> : <Navigate to="/login" replace />
 }
 
-export default function ProtectedRoute() {
-  const userId = getCookie('user_id')
-  return userId ? <Outlet /> : <Navigate to="/login" replace />
-}
+export default ProtectedRoute
