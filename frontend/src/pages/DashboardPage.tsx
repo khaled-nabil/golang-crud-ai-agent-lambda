@@ -1,47 +1,36 @@
 import { useNavigate } from 'react-router-dom'
-import {
-  AppBar,
-  Box,
-  IconButton,
-  Toolbar,
-  Tooltip,
-  Typography,
-} from '@mui/material'
+import { AppBar, Box, IconButton, Toolbar, Tooltip } from '@mui/material'
 import LogoutIcon from '@mui/icons-material/Logout'
+import { COOKIE_NAMES, useCookies } from '../utils/cookies'
 
-function clearCookie(name: string) {
-  document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Strict`
+const DashboardPage = () => {
+	const navigate = useNavigate()
+	const { removeCookie } = useCookies([COOKIE_NAMES.USER_ID])
+
+	const handleLogout = () => {
+		removeCookie(COOKIE_NAMES.USER_ID)
+		navigate('/login', { replace: true })
+	}
+
+	return (
+		<Box>
+			<AppBar position="static">
+				<Toolbar>
+					<Box sx={{ typography: 'h6', flexGrow: 1 }}>Dashboard</Box>
+					<Tooltip title="Logout">
+						<IconButton color="inherit" onClick={handleLogout} aria-label="logout">
+							<LogoutIcon />
+						</IconButton>
+					</Tooltip>
+				</Toolbar>
+			</AppBar>
+
+			<Box sx={{ p: 4 }}>
+				<Box sx={{ typography: 'h4' }}>Welcome!</Box>
+				<Box sx={{ typography: 'body1', color: 'text.secondary', mt: 1 }}>You are logged in.</Box>
+			</Box>
+		</Box>
+	)
 }
 
-export default function DashboardPage() {
-  const navigate = useNavigate()
-
-  const handleLogout = () => {
-    clearCookie('user_id')
-    navigate('/login', { replace: true })
-  }
-
-  return (
-    <Box>
-      <AppBar position="static">
-        <Toolbar>
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            Dashboard
-          </Typography>
-          <Tooltip title="Logout">
-            <IconButton color="inherit" onClick={handleLogout} aria-label="logout">
-              <LogoutIcon />
-            </IconButton>
-          </Tooltip>
-        </Toolbar>
-      </AppBar>
-
-      <Box sx={{ p: 4 }}>
-        <Typography variant="h4">Welcome!</Typography>
-        <Typography variant="body1" color="text.secondary" mt={1}>
-          You are logged in.
-        </Typography>
-      </Box>
-    </Box>
-  )
-}
+export default DashboardPage

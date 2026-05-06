@@ -103,15 +103,13 @@ module "ai_agent_api_gateway" {
   aws_region           = var.aws_region
 }
 
-output "lambda_function_url" {
-  description = "The URL of the Lambda function."
-  value       = module.ai-agent-lambda.lambda_function_url
-}
+module "frontend_static_site" {
+  source = "./modules/s3-cloudfront-frontend"
 
-output "db_endpoint" {
-  value = module.rds.db_endpoint
-}
-
-output "db_port" {
-  value = module.rds.db_port
+  app_name                 = "agent-frontend"
+  environment              = var.environment
+  frontend_bucket_name     = var.frontend_bucket_name
+  api_gateway_rest_api_id  = module.ai_agent_api_gateway.rest_api_id
+  api_gateway_stage_name   = module.ai_agent_api_gateway.stage_name
+  api_gateway_region       = var.aws_region
 }
