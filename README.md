@@ -5,6 +5,7 @@
 
 
 This project aims to serve as an educational tool and a practical foundation for building a RAG system. It is deployable on AWS via Terraform IaC and designed to be scalable and event-driven.
+The infrastructure now also provisions a static frontend on S3 behind CloudFront, and exposes backend API routes through the same CloudFront distribution.
 
 The end goal is to create a conversational AI with memory of users' past conversations. In addition, it supports domain data as structured information to power a recommendation-oriented RAG workflow. The system is intended to remember user preferences and past interactions to provide richer responses and better recommendations.
 
@@ -32,12 +33,16 @@ It uses the Gin framework for routing and integrates with Google's Gemini AI mod
 
 ```mermaid
 graph TD
-    Client["Client"]
-    Gateway["API Gateway"]
+    Client["Browser / Client"]
+    CDN["CloudFront Distribution"]
+    S3["S3: Frontend Static Assets"]
+    Gateway["API Gateway (/local stage)"]
     OAuth["OAuth Service"]
     Secrets["Secrets Manager"]
  
     subgraph AWS ["Localstack/AWS"]
+        CDN
+        S3
         Gateway
         OAuth
         Secrets
@@ -52,7 +57,9 @@ graph TD
         end
     end
 
-    Client --> Gateway
+    Client --> CDN
+    CDN --> S3
+    CDN -->|/api/*| Gateway
     Gateway --> OAuth
     Gateway --> AIKB
     AIKB --> Secrets
@@ -64,6 +71,8 @@ graph TD
 
 - Serverless architecture using AWS Lambda.
 - RESTful API built with Gin.
+- Static frontend hosting on S3 + CloudFront.
+- Unified entrypoint via CloudFront (`/*` to frontend, `/api/*` to API Gateway).
 - Integration with Google Gemini AI model for conversational capabilities.
 - Dependency injection using Google Wire.
 
@@ -78,8 +87,8 @@ graph TD
 **Create a smart Conversational AI:**
 In addition to retrieving similar user history, the plan is to implement a more advanced RAG flow that summarizes and retains durable context over longer conversations (for example user preferences and long-term conversation summaries).
 
-**Develop a Frontend React application.**
-Implement a React frontend to chat with the model and render the results. In terms of user experience, we'll provide answer streaming when possible, otherwise show model's thinking so the user is getting feedback of the generation process.
+**Enhance Frontend UX and delivery**
+The React frontend is now infrastructure-backed (S3 + CloudFront). Next improvements include automated static asset upload/invalidation, better streaming UX, and richer chat/recommendation interactions.
 
 **Create an agentic MCP layer**
 Instead of using multiple endpoints per domain, the plan is to expose MCP servers and enable the AI to decide the best source and retrieval strategy.
@@ -115,7 +124,16 @@ Instead of using multiple endpoints per domain, the plan is to expose MCP server
   AWS_PROFILE="PROFILE_NAME" make apply
   ```
 
-4. <a name="rds-migrations"></a>Run database migrations (first time or whenever DB schema changes).
+4. Verify frontend/backend edge endpoints created by Terraform:
+   ```bash
+   cd .tf
+   terraform output -raw frontend_bucket_name
+   terraform output -raw frontend_cloudfront_domain_name
+   terraform output -raw api_gateway_invoke_url
+   ```
+   `frontend_cloudfront_domain_name` is the public app entrypoint. CloudFront serves frontend files from S3 and forwards `/api/*` to API Gateway.
+
+5. <a name="rds-migrations"></a>Run database migrations (first time or whenever DB schema changes).
 
    You can either use VSCode or run the migrate command directly.
 
@@ -156,7 +174,7 @@ Instead of using multiple endpoints per domain, the plan is to expose MCP server
 
 After migrations complete successfully, the backend schema is ready.
 
-5. ***[OPTIONAL]*** Load mock books data. To enable book recommendations, run migrations again with insertion env vars:
+6. ***[OPTIONAL]*** Load mock books data. To enable book recommendations, run migrations again with insertion env vars:
 
 ```bash
 SECRETS_ARN="ai-agent-prod-secret-secrets" \
@@ -166,6 +184,18 @@ DB_INSERTION_DOMAIN=book \
 DB_INSERTION_FILEPATH="$(pwd)/backend/migrations/data/books.csv" \
 go run ./backend/cmd/migrate
 ```
+
+7. Deploy frontend static artifacts to the provisioned S3 bucket:
+```bash
+# Build frontend
+cd frontend
+npm install
+npm run build
+
+# Upload to S3 bucket from Terraform output
+aws s3 sync dist/ "s3://$(cd ../.tf && terraform output -raw frontend_bucket_name)" --delete
+```
+After upload, open `https://$(cd .tf && terraform output -raw frontend_cloudfront_domain_name)`.
 
 ### Running Locally with LocalStack
 
