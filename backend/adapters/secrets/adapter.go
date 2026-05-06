@@ -30,7 +30,6 @@ func loadSecrets() (*AppConfig, error) {
 	ctx := context.Background()
 
 	secretsArn := os.Getenv("SECRETS_ARN")
-	fmt.Printf("Loading secrets from ARN:  %s\n", secretsArn)
 
 	cfg, err := config.LoadDefaultConfig(ctx)
 	if err != nil {
