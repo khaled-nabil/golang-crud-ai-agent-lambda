@@ -12,11 +12,12 @@ import {
 	TextField,
 } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
+import axios from 'axios'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-const SERVER = (import.meta.env.VITE_SERVER as string) || window.location.origin
+import http from '../utils/http'
 
 export interface RecommendedBook {
 	title: string
@@ -41,13 +42,17 @@ interface FormValues {
 }
 
 const fetchRecommendations = async (prompt: string): Promise<RecommendResponse> => {
-	const url = new URL(`${SERVER}/api/v1/book/recommendations`)
-	url.searchParams.set('prompt', prompt)
-	const res = await fetch(url.toString())
-	if (!res.ok) {
-		throw new Error(`Request failed: ${res.status} ${res.statusText}`)
+	try {
+		const response = await http.get<RecommendResponse>('/api/v1/book/recommendations', {
+			params: { prompt },
+		})
+		return response.data
+	} catch (error) {
+		if (axios.isAxiosError(error) && error.response) {
+			throw new Error(`Request failed: ${error.response.status} ${error.response.statusText}`)
+		}
+		throw error
 	}
-	return res.json() as Promise<RecommendResponse>
 }
 
 const BookCard = ({ book }: { book: RecommendedBook }) => {
