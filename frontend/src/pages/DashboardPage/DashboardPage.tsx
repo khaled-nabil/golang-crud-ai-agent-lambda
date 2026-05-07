@@ -3,7 +3,7 @@ import { AppBar, Box, IconButton, Toolbar, Tooltip } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
-import { COOKIE_NAMES, useCookies } from '../utils/cookies'
+import { COOKIE_NAMES, useCookies } from '../../utils/cookies'
 
 const DashboardPage = () => {
 	const { t } = useTranslation()

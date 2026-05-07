@@ -4,7 +4,9 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
-import { COOKIE_NAMES, useCookies } from '../utils/cookies'
+import { COOKIE_NAMES, useCookies } from '../../utils/cookies'
+
+import type { LoginFormValues } from './types'
 
 const USER_LIST: { email: string; id: string }[] = [
 	{ email: 'alice@example.com', id: '54a2e6bd-2ad5-4674-8963-15725c01d1da' },
@@ -12,12 +14,7 @@ const USER_LIST: { email: string; id: string }[] = [
 	{ email: 'charlie@example.com', id: '14a2e6bd-2ad5-4674-5963-15725c01d1dg' },
 ]
 
-interface LoginFormValues {
-	email: string
-	password: string
-}
-
-export default function LoginPage() {
+const LoginPage = () => {
 	const { t } = useTranslation()
 	const navigate = useNavigate()
 	const { setCookies } = useCookies([COOKIE_NAMES.USER_ID])
@@ -106,3 +103,5 @@ export default function LoginPage() {
 		</Container>
 	)
 }
+
+export default LoginPage
