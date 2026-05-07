@@ -33,6 +33,7 @@ resource "aws_lambda_function" "ai_lambda_function" {
   handler          = var.handler
   runtime          = var.runtime
   memory_size      = var.memory_size
+  timeout          = 30
 
   lifecycle {
     ignore_changes = [

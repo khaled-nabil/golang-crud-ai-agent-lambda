@@ -30,11 +30,10 @@ resource "random_password" "db_password" {
   special = true
 }
 
-resource "random_string" "db_username" {
-  length  = 8
-  special = false
-  upper   = false
-  numeric = true
+variable "db_username" {
+  description = "DB username"
+  type        = string
+  default     = "ai-agent-user"
 }
 
 resource "aws_db_parameter_group" "pgvector" {
@@ -54,7 +53,7 @@ resource "aws_db_instance" "pgvector_db" {
   instance_class         = "db.t3.micro"
   allocated_storage      = 20
   db_name                = var.db_name
-  username               = random_string.db_username.result
+  username               = var.db_username
   password               = random_password.db_password.result
   parameter_group_name   = aws_db_parameter_group.pgvector.name
   vpc_security_group_ids = [var.security_group_id]
@@ -77,7 +76,7 @@ output "db_port" {
 }
 
 output "db_username" {
-  value = random_string.db_username.result
+  value = var.db_username
 }
 
 output "db_password" {
