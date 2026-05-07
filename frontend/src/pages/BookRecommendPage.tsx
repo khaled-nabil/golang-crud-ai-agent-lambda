@@ -14,6 +14,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 
 const SERVER = (import.meta.env.VITE_SERVER as string) || window.location.origin
 
@@ -49,37 +50,48 @@ const fetchRecommendations = async (prompt: string): Promise<RecommendResponse> 
 	return res.json() as Promise<RecommendResponse>
 }
 
-const BookCard = ({ book }: { book: RecommendedBook }) => (
-	<Card variant="outlined" sx={{ mb: 2 }}>
-		<CardContent>
-			<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-				<MenuBookIcon color="primary" />
-				<Box sx={{ typography: 'h6', component: 'span' }}>{book.title}</Box>
-				<Chip label={book.genre} size="small" color="secondary" />
-			</Box>
-			<Box sx={{ typography: 'subtitle2', color: 'text.secondary', mb: 1 }}>by {book.author}</Box>
-			<Box sx={{ typography: 'body2', mb: 1 }}>{book.summary}</Box>
-			<Box sx={{ typography: 'body2', color: 'primary.main' }}>
-				<strong>Why this book:</strong> {book.reason}
-			</Box>
-		</CardContent>
-	</Card>
-)
+const BookCard = ({ book }: { book: RecommendedBook }) => {
+	const { t } = useTranslation()
 
-const ResultSection = ({ entry }: { entry: HistoryEntry }) => (
-	<Box sx={{ mb: 4 }}>
-		<Box sx={{ typography: 'subtitle1', color: 'text.secondary', mb: 2 }}>
-			Prompt: <em>&quot;{entry.prompt}&quot;</em>
+	return (
+		<Card variant="outlined" sx={{ mb: 2 }}>
+			<CardContent>
+				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+					<MenuBookIcon color="primary" />
+					<Box sx={{ typography: 'h6', component: 'span' }}>{book.title}</Box>
+					<Chip label={book.genre} size="small" color="secondary" />
+				</Box>
+				<Box sx={{ typography: 'subtitle2', color: 'text.secondary', mb: 1 }}>
+					{t('bookRecommend.authorPrefix')} {book.author}
+				</Box>
+				<Box sx={{ typography: 'body2', mb: 1 }}>{book.summary}</Box>
+				<Box sx={{ typography: 'body2', color: 'primary.main' }}>
+					<strong>{t('bookRecommend.reasonPrefix')}</strong> {book.reason}
+				</Box>
+			</CardContent>
+		</Card>
+	)
+}
+
+const ResultSection = ({ entry }: { entry: HistoryEntry }) => {
+	const { t } = useTranslation()
+
+	return (
+		<Box sx={{ mb: 4 }}>
+			<Box sx={{ typography: 'subtitle1', color: 'text.secondary', mb: 2 }}>
+				{t('bookRecommend.promptPrefix')} <em>&quot;{entry.prompt}&quot;</em>
+			</Box>
+			<Box sx={{ typography: 'body1', mb: 2 }}>{entry.data.description}</Box>
+			{entry.data.recommended_books.map((book, i) => (
+				<BookCard key={i} book={book} />
+			))}
+			<Divider sx={{ mt: 2 }} />
 		</Box>
-		<Box sx={{ typography: 'body1', mb: 2 }}>{entry.data.description}</Box>
-		{entry.data.recommended_books.map((book, i) => (
-			<BookCard key={i} book={book} />
-		))}
-		<Divider sx={{ mt: 2 }} />
-	</Box>
-)
+	)
+}
 
 const BookRecommendPage = () => {
+	const { t } = useTranslation()
 	const queryClient = useQueryClient()
 	const [history, setHistory] = useState<HistoryEntry[]>([])
 	const [isLoading, setIsLoading] = useState(false)
@@ -109,7 +121,7 @@ const BookRecommendPage = () => {
 			setHistory((prev) => [{ prompt, data }, ...prev])
 			reset()
 		} catch (err) {
-			setSubmitError(err instanceof Error ? err.message : 'An unexpected error occurred.')
+			setSubmitError(err instanceof Error ? err.message : t('bookRecommend.errors.unexpected'))
 		} finally {
 			setIsLoading(false)
 		}
@@ -117,9 +129,9 @@ const BookRecommendPage = () => {
 
 	return (
 		<Container maxWidth="md" sx={{ py: 6 }}>
-			<Box sx={{ typography: 'h4', fontWeight: 700, mb: 2 }}>Request a book</Box>
+			<Box sx={{ typography: 'h4', fontWeight: 700, mb: 2 }}>{t('bookRecommend.title')}</Box>
 			<Box sx={{ typography: 'body1', color: 'text.secondary', mb: 4 }}>
-				Describe what kind of book you&apos;re looking for and we&apos;ll recommend some for you.
+				{t('bookRecommend.description')}
 			</Box>
 
 			<Box
@@ -128,9 +140,9 @@ const BookRecommendPage = () => {
 				sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', mb: 4 }}
 			>
 				<TextField
-					{...register('prompt', { required: 'Please enter a prompt.' })}
-					label="What kind of book are you looking for?"
-					placeholder="e.g. A thrilling sci-fi novel about time travel"
+					{...register('prompt', { required: t('bookRecommend.promptRequired') })}
+					label={t('bookRecommend.promptLabel')}
+					placeholder={t('bookRecommend.promptPlaceholder')}
 					fullWidth
 					multiline
 					minRows={2}
@@ -146,7 +158,7 @@ const BookRecommendPage = () => {
 					sx={{ minWidth: 120, height: 56 }}
 					startIcon={isLoading ? <CircularProgress size={18} color="inherit" /> : undefined}
 				>
-					{isLoading ? 'Loading…' : 'Submit'}
+					{isLoading ? t('bookRecommend.loadingButton') : t('bookRecommend.submitButton')}
 				</Button>
 			</Box>
 

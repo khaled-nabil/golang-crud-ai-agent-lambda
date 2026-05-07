@@ -1,0 +1,37 @@
+{
+	"login": {
+		"title": "Sign in",
+		"emailLabel": "Email",
+		"passwordLabel": "Password",
+		"submitButton": "Login",
+		"errors": {
+			"emailNotFound": "Email not found. Please try again.",
+			"emailRequired": "Email is required",
+			"emailInvalid": "Enter a valid email address",
+			"passwordRequired": "Password is required",
+			"passwordMinLength": "Minimum 6 characters"
+		}
+	},
+	"dashboard": {
+		"title": "Dashboard",
+		"logoutTooltip": "Logout",
+		"logoutAriaLabel": "logout",
+		"welcomeTitle": "Welcome!",
+		"welcomeBody": "You are logged in."
+	},
+	"bookRecommend": {
+		"title": "Request a book",
+		"description": "Describe what kind of book you're looking for and we'll recommend some for you.",
+		"promptLabel": "What kind of book are you looking for?",
+		"promptPlaceholder": "e.g. A thrilling sci-fi novel about time travel",
+		"submitButton": "Submit",
+		"loadingButton": "Loading…",
+		"promptRequired": "Please enter a prompt.",
+		"promptPrefix": "Prompt:",
+		"authorPrefix": "by",
+		"reasonPrefix": "Why this book:",
+		"errors": {
+			"unexpected": "An unexpected error occurred."
+		}
+	}
+}

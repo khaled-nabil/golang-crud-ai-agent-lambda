@@ -1,6 +1,7 @@
 import { Box, Button, Container, Paper, TextField, Alert } from '@mui/material'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { COOKIE_NAMES, useCookies } from '../utils/cookies'
@@ -17,6 +18,7 @@ interface LoginFormValues {
 }
 
 export default function LoginPage() {
+	const { t } = useTranslation()
 	const navigate = useNavigate()
 	const { setCookies } = useCookies([COOKIE_NAMES.USER_ID])
 	const [error, setError] = useState<string | null>(null)
@@ -32,7 +34,7 @@ export default function LoginPage() {
 		const found = USER_LIST.find((u) => u.email.toLowerCase() === data.email.toLowerCase())
 
 		if (!found) {
-			setError('Email not found. Please try again.')
+			setError(t('login.errors.emailNotFound'))
 			reset()
 			return
 		}
@@ -44,7 +46,9 @@ export default function LoginPage() {
 	return (
 		<Container maxWidth="xs" sx={{ mt: 12 }}>
 			<Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
-				<Box sx={{ typography: 'h5', fontWeight: 700, mb: 3, textAlign: 'center' }}>Sign in</Box>
+				<Box sx={{ typography: 'h5', fontWeight: 700, mb: 3, textAlign: 'center' }}>
+					{t('login.title')}
+				</Box>
 
 				{error && (
 					<Alert severity="error" onClose={() => setError(null)} sx={{ mb: 2 }}>
@@ -59,31 +63,31 @@ export default function LoginPage() {
 					sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
 				>
 					<TextField
-						label="Email"
+						label={t('login.emailLabel')}
 						type="email"
 						fullWidth
 						autoComplete="email"
 						error={!!errors.email}
 						helperText={errors.email?.message}
 						{...register('email', {
-							required: 'Email is required',
+							required: t('login.errors.emailRequired'),
 							pattern: {
 								value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-								message: 'Enter a valid email address',
+								message: t('login.errors.emailInvalid'),
 							},
 						})}
 					/>
 
 					<TextField
-						label="Password"
+						label={t('login.passwordLabel')}
 						type="password"
 						fullWidth
 						autoComplete="current-password"
 						error={!!errors.password}
 						helperText={errors.password?.message}
 						{...register('password', {
-							required: 'Password is required',
-							minLength: { value: 6, message: 'Minimum 6 characters' },
+							required: t('login.errors.passwordRequired'),
+							minLength: { value: 6, message: t('login.errors.passwordMinLength') },
 						})}
 					/>
 
@@ -95,7 +99,7 @@ export default function LoginPage() {
 						disabled={isSubmitting}
 						sx={{ mt: 1 }}
 					>
-						Login
+						{t('login.submitButton')}
 					</Button>
 				</Box>
 			</Paper>

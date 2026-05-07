@@ -1,9 +1,10 @@
 import CssBaseline from '@mui/material/CssBaseline'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from '@mui/material/styles'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CookiesProvider } from 'react-cookie'
-import theme from './utils/theme'
+
 import Router from './Router'
+import theme from './utils/theme'
 
 import '@fontsource/roboto/300.css'
 import '@fontsource/roboto/400.css'
