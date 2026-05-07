@@ -25,33 +25,22 @@ resource "aws_iam_role_policy_attachment" "cloudwatch_logging" {
   policy_arn = "arn:aws:iam::aws:policy/CloudWatchLogsFullAccess"
 }
 
-resource "null_resource" "build_binary" {
-  triggers = {
-    always_run = timestamp()
-  }
-
-  provisioner "local-exec" {
-    working_dir = var.go_app_path
-    command     = "GOOS=linux GOARCH=amd64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o ${var.binary_path} ${var.go_app_path}${var.go_app_entry}"
-  }
-}
-
-data "archive_file" "ai_lambda_archive" {
-  depends_on = [null_resource.build_binary]
-
-  type        = "zip"
-  source_file = var.binary_path
-  output_path = var.archive_path
-}
-
 resource "aws_lambda_function" "ai_lambda_function" {
-  filename         = data.archive_file.ai_lambda_archive.output_path
+  filename         = var.placeholder_archive_path
+  source_code_hash = filebase64sha256(var.placeholder_archive_path)
   function_name    = var.function_name
   role             = aws_iam_role.ai_lambda_role.arn
   handler          = var.handler
-  source_code_hash = data.archive_file.ai_lambda_archive.output_base64sha256
   runtime          = var.runtime
   memory_size      = var.memory_size
+  timeout          = 30
+
+  lifecycle {
+    ignore_changes = [
+      filename,
+      source_code_hash,
+    ]
+  }
 
   tags = {
     Environment = var.environment

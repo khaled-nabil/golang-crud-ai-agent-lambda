@@ -15,23 +15,8 @@ variable "runtime" {
   default     = "provided.al2023"
 }
 
-variable "go_app_path" {
-  description = "The path to the Lambda function source code."
-  type        = string
-}
-
-variable "go_app_entry" {
-  description = "The entry point for the Go application."
-  type        = string
-}
-
-variable "binary_path" {
-  description = "The output path for the zipped Lambda function."
-  type        = string
-}
-
-variable "archive_path" {
-  description = "The path to the Lambda function archive."
+variable "placeholder_archive_path" {
+  description = "Path to the placeholder archive file."
   type        = string
 }
 

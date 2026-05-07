@@ -15,8 +15,7 @@ import {
 } from '@mui/material'
 import MenuBookIcon from '@mui/icons-material/MenuBook'
 
-// const SERVER = import.meta.env.VITE_SERVER as string
-const SERVER = window.location.origin
+const SERVER = (import.meta.env.VITE_SERVER as string) || window.location.origin
 
 export interface RecommendedBook {
 	title: string
