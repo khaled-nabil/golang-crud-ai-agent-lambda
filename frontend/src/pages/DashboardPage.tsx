@@ -1,6 +1,7 @@
-import { useNavigate } from 'react-router-dom'
-import { AppBar, Box, IconButton, Toolbar, Tooltip } from '@mui/material'
 import LogoutIcon from '@mui/icons-material/Logout'
+import { AppBar, Box, IconButton, Toolbar, Tooltip } from '@mui/material'
+import { useNavigate } from 'react-router-dom'
+
 import { COOKIE_NAMES, useCookies } from '../utils/cookies'
 
 const DashboardPage = () => {

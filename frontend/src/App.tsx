@@ -1,18 +1,24 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import LoginPage from './pages/LoginPage'
-import DashboardPage from './pages/DashboardPage'
-import BookRecommendPage from './pages/BookRecommendPage'
-import ProtectedRoute from './components/ProtectedRoute'
+import CssBaseline from '@mui/material/CssBaseline'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ThemeProvider } from '@mui/material/styles'
 import { CookiesProvider } from 'react-cookie'
+import theme from './utils/theme'
 import Router from './Router'
+
+import '@fontsource/roboto/300.css'
+import '@fontsource/roboto/400.css'
+import '@fontsource/roboto/500.css'
+import '@fontsource/roboto/700.css'
 
 const queryClient = new QueryClient()
 
 const App = () => (
 	<QueryClientProvider client={queryClient}>
 		<CookiesProvider defaultSetOptions={{ path: '/' }}>
-			<Router />
+			<ThemeProvider theme={theme}>
+				<CssBaseline />
+				<Router />
+			</ThemeProvider>
 		</CookiesProvider>
 	</QueryClientProvider>
 )

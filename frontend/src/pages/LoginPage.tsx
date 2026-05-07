@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
-import { COOKIE_NAMES, useCookies } from '../utils/cookies'
 import { Box, Button, Container, Paper, TextField, Alert } from '@mui/material'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { useNavigate } from 'react-router-dom'
+
+import { COOKIE_NAMES, useCookies } from '../utils/cookies'
 
 const USER_LIST: { email: string; id: string }[] = [
 	{ email: 'alice@example.com', id: '54a2e6bd-2ad5-4674-8963-15725c01d1da' },
