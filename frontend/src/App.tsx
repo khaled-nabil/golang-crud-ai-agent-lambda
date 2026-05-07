@@ -3,19 +3,18 @@ import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import BookRecommendPage from './pages/BookRecommendPage'
 import ProtectedRoute from './components/ProtectedRoute'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { CookiesProvider } from 'react-cookie'
+import Router from './Router'
+
+const queryClient = new QueryClient()
 
 const App = () => (
-	<BrowserRouter>
-		<Routes>
-			<Route path="/login" element={<LoginPage />} />
-			<Route element={<ProtectedRoute />}>
-				<Route path="/dashboard" element={<DashboardPage />} />
-				<Route path="/book" element={<Navigate to="/book/recommend" replace />} />
-				<Route path="/book/recommend" element={<BookRecommendPage />} />
-			</Route>
-			<Route path="*" element={<Navigate to="/dashboard" replace />} />
-		</Routes>
-	</BrowserRouter>
+	<QueryClientProvider client={queryClient}>
+		<CookiesProvider defaultSetOptions={{ path: '/' }}>
+			<Router />
+		</CookiesProvider>
+	</QueryClientProvider>
 )
 
 export default App
