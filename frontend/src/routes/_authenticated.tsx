@@ -1,18 +1,30 @@
-import LogoutIcon from '@mui/icons-material/Logout'
-import { AppBar, Box, IconButton, Toolbar, Tooltip } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router'
+import { AppBar, Tooltip, Box, Toolbar, IconButton } from '@mui/material'
+import LogoutIcon from '@mui/icons-material/Logout'
 
-import { COOKIE_NAMES, useCookies } from '../../utils/cookies'
+import { COOKIE_NAMES, getCookie, useCookies } from '../utils/cookies'
 
-const DashboardPage = () => {
+export const Route = createFileRoute('/_authenticated')({
+	beforeLoad: ({ location }) => {
+		if (!getCookie(COOKIE_NAMES.USER_ID)) {
+			throw redirect({
+				to: '/login',
+				search: { redirect: location.href },
+			})
+		}
+	},
+	component: AuthenticatedLayout,
+})
+
+function AuthenticatedLayout() {
 	const { t } = useTranslation()
 	const navigate = useNavigate()
 	const { removeCookie } = useCookies([COOKIE_NAMES.USER_ID])
 
 	const handleLogout = () => {
 		removeCookie(COOKIE_NAMES.USER_ID)
-		navigate('/login', { replace: true })
+		navigate({ to: '/login', replace: true })
 	}
 
 	return (
@@ -31,15 +43,7 @@ const DashboardPage = () => {
 					</Tooltip>
 				</Toolbar>
 			</AppBar>
-
-			<Box sx={{ p: 4 }}>
-				<Box sx={{ typography: 'h4' }}>{t('dashboard.welcomeTitle')}</Box>
-				<Box sx={{ typography: 'body1', color: 'text.secondary', mt: 1 }}>
-					{t('dashboard.welcomeBody')}
-				</Box>
-			</Box>
+			<Outlet />
 		</Box>
 	)
 }
-
-export default DashboardPage

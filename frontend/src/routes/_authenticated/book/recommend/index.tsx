@@ -1,12 +1,12 @@
+import { createFileRoute } from '@tanstack/react-router'
 import { Alert, Box, Button, CircularProgress, Container, TextField } from '@mui/material'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-import ResultSection from './components/ResultSection'
-import { useRecommendBooks } from './utils'
-
-import type { FormValues, HistoryEntry } from './types'
+import type { FormValues, HistoryEntry } from './-types'
+import { useRecommendBooks } from './-utils'
+import ResultSection from './-components/ResultSection'
 
 const BookRecommendPage = () => {
 	const { t } = useTranslation()
@@ -85,4 +85,6 @@ const BookRecommendPage = () => {
 	)
 }
 
-export default BookRecommendPage
+export const Route = createFileRoute('/_authenticated/book/recommend/')({
+	component: BookRecommendPage,
+})

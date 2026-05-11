@@ -2,10 +2,10 @@ import MenuBookIcon from '@mui/icons-material/MenuBook'
 import { Box, Card, CardContent, Chip } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
-import type { RecommendedBook } from '../../../../types/book'
+import type { Book } from '../../../../../types/book'
 
 interface BookCardProps {
-	book: RecommendedBook
+	book: Book
 }
 
 const BookCard = ({ book }: BookCardProps) => {

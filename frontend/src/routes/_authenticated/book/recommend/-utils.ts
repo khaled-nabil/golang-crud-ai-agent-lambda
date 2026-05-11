@@ -1,9 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
 import axios from 'axios'
 
-import http from '../../utils/http'
+import http from '../../../../utils/http'
 
-import type { RecommendResponse } from '../../types/book'
+import type { RecommendResponse } from '../../../../types/book'
 
 export const useRecommendBooks = () =>
 	useMutation<RecommendResponse, Error, string>({

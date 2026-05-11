@@ -1,4 +1,4 @@
-export interface RecommendedBook {
+export interface Book {
 	title: string
 	author: string
 	genre: string
@@ -8,5 +8,5 @@ export interface RecommendedBook {
 
 export interface RecommendResponse {
 	description: string
-	recommended_books: RecommendedBook[]
+	recommended_books: Book[]
 }

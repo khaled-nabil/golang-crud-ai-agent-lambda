@@ -1,12 +1,12 @@
-import { Box, Button, Container, Paper, TextField, Alert } from '@mui/material'
+import { Alert, Box, Button, Container, Paper, TextField } from '@mui/material'
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
-import { COOKIE_NAMES, useCookies } from '../../utils/cookies'
+import { COOKIE_NAMES, getCookie, useCookies } from '../../utils/cookies'
 
-import type { LoginFormValues } from './types'
+import type { LoginFormValues } from './-types'
 
 const USER_LIST: { email: string; id: string }[] = [
 	{ email: 'alice@example.com', id: '54a2e6bd-2ad5-4674-8963-15725c01d1da' },
@@ -14,9 +14,14 @@ const USER_LIST: { email: string; id: string }[] = [
 	{ email: 'charlie@example.com', id: '14a2e6bd-2ad5-4674-5963-15725c01d1dg' },
 ]
 
+type LoginSearch = {
+	redirect?: string
+}
+
 const LoginPage = () => {
 	const { t } = useTranslation()
 	const navigate = useNavigate()
+	const { redirect: redirectTo } = Route.useSearch()
 	const { setCookies } = useCookies([COOKIE_NAMES.USER_ID])
 	const [error, setError] = useState<string | null>(null)
 
@@ -37,7 +42,7 @@ const LoginPage = () => {
 		}
 
 		setCookies(COOKIE_NAMES.USER_ID, found.id)
-		navigate('/dashboard', { replace: true })
+		navigate({ to: redirectTo ?? '/dashboard', replace: true })
 	}
 
 	return (
@@ -104,4 +109,14 @@ const LoginPage = () => {
 	)
 }
 
-export default LoginPage
+export const Route = createFileRoute('/login/')({
+	validateSearch: (search: Record<string, unknown>): LoginSearch => ({
+		redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
+	}),
+	beforeLoad: ({ search }) => {
+		if (getCookie(COOKIE_NAMES.USER_ID)) {
+			throw redirect({ to: search.redirect ?? '/dashboard', replace: true })
+		}
+	},
+	component: LoginPage,
+})
