@@ -33,8 +33,8 @@ type (
 	}
 
 	BookRecommendationEntity struct {
-		Description string
-		RecommendedBooks       []struct {
+		Description      string
+		RecommendedBooks []struct {
 			ID     *uuid.UUID
 			Reason string
 		}

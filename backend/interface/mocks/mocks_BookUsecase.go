@@ -37,68 +37,6 @@ func (_m *MockBookUsecase) EXPECT() *MockBookUsecase_Expecter {
 	return &MockBookUsecase_Expecter{mock: &_m.Mock}
 }
 
-// GetBookRecommendations provides a mock function for the type MockBookUsecase
-func (_mock *MockBookUsecase) GetBookRecommendations(prompt string) ([]entity.BookEntity, error) {
-	ret := _mock.Called(prompt)
-
-	if len(ret) == 0 {
-		panic("no return value specified for GetBookRecommendations")
-	}
-
-	var r0 []entity.BookEntity
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string) ([]entity.BookEntity, error)); ok {
-		return returnFunc(prompt)
-	}
-	if returnFunc, ok := ret.Get(0).(func(string) []entity.BookEntity); ok {
-		r0 = returnFunc(prompt)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]entity.BookEntity)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(prompt)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockBookUsecase_GetBookRecommendations_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetBookRecommendations'
-type MockBookUsecase_GetBookRecommendations_Call struct {
-	*mock.Call
-}
-
-// GetBookRecommendations is a helper method to define mock.On call
-//   - prompt string
-func (_e *MockBookUsecase_Expecter) GetBookRecommendations(prompt interface{}) *MockBookUsecase_GetBookRecommendations_Call {
-	return &MockBookUsecase_GetBookRecommendations_Call{Call: _e.mock.On("GetBookRecommendations", prompt)}
-}
-
-func (_c *MockBookUsecase_GetBookRecommendations_Call) Run(run func(prompt string)) *MockBookUsecase_GetBookRecommendations_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockBookUsecase_GetBookRecommendations_Call) Return(bookEntitys []entity.BookEntity, err error) *MockBookUsecase_GetBookRecommendations_Call {
-	_c.Call.Return(bookEntitys, err)
-	return _c
-}
-
-func (_c *MockBookUsecase_GetBookRecommendations_Call) RunAndReturn(run func(prompt string) ([]entity.BookEntity, error)) *MockBookUsecase_GetBookRecommendations_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // Insert provides a mock function for the type MockBookUsecase
 func (_mock *MockBookUsecase) Insert(book *entity.BookEntity) error {
 	ret := _mock.Called(book)
@@ -146,6 +84,68 @@ func (_c *MockBookUsecase_Insert_Call) Return(err error) *MockBookUsecase_Insert
 }
 
 func (_c *MockBookUsecase_Insert_Call) RunAndReturn(run func(book *entity.BookEntity) error) *MockBookUsecase_Insert_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SearchForRelevantBooksByUserQuery provides a mock function for the type MockBookUsecase
+func (_mock *MockBookUsecase) SearchForRelevantBooksByUserQuery(query string) ([]entity.BookEntity, error) {
+	ret := _mock.Called(query)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SearchForRelevantBooksByUserQuery")
+	}
+
+	var r0 []entity.BookEntity
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]entity.BookEntity, error)); ok {
+		return returnFunc(query)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []entity.BookEntity); ok {
+		r0 = returnFunc(query)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]entity.BookEntity)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(query)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockBookUsecase_SearchForRelevantBooksByUserQuery_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SearchForRelevantBooksByUserQuery'
+type MockBookUsecase_SearchForRelevantBooksByUserQuery_Call struct {
+	*mock.Call
+}
+
+// SearchForRelevantBooksByUserQuery is a helper method to define mock.On call
+//   - query string
+func (_e *MockBookUsecase_Expecter) SearchForRelevantBooksByUserQuery(query interface{}) *MockBookUsecase_SearchForRelevantBooksByUserQuery_Call {
+	return &MockBookUsecase_SearchForRelevantBooksByUserQuery_Call{Call: _e.mock.On("SearchForRelevantBooksByUserQuery", query)}
+}
+
+func (_c *MockBookUsecase_SearchForRelevantBooksByUserQuery_Call) Run(run func(query string)) *MockBookUsecase_SearchForRelevantBooksByUserQuery_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockBookUsecase_SearchForRelevantBooksByUserQuery_Call) Return(bookEntitys []entity.BookEntity, err error) *MockBookUsecase_SearchForRelevantBooksByUserQuery_Call {
+	_c.Call.Return(bookEntitys, err)
+	return _c
+}
+
+func (_c *MockBookUsecase_SearchForRelevantBooksByUserQuery_Call) RunAndReturn(run func(query string) ([]entity.BookEntity, error)) *MockBookUsecase_SearchForRelevantBooksByUserQuery_Call {
 	_c.Call.Return(run)
 	return _c
 }
