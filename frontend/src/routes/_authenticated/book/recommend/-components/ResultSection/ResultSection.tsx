@@ -1,9 +1,9 @@
 import { Box, Divider } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
-import BookCard from '../BookCard'
+import BookCard from '../../../-components/BookCard'
 
-import type { HistoryEntry } from '../../types'
+import type { HistoryEntry } from '../../-types'
 
 interface ResultSectionProps {
 	entry: HistoryEntry

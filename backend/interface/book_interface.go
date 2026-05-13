@@ -12,6 +12,6 @@ type (
 
 	BookUsecase interface {
 		Insert(book *entity.BookEntity) error
-		GetBookRecommendations(prompt string) ([]entity.BookEntity, error)
+		SearchForRelevantBooksByUserQuery(query string) ([]entity.BookEntity, error)
 	}
 )

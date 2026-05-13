@@ -3,7 +3,6 @@ package gemini
 import (
 	"ai-agent/adapters/secrets"
 	"ai-agent/entity"
-	"ai-agent/handler/handler_dto"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -151,7 +150,7 @@ func (g *GeminiAdapter) EmbedConverastion(h *entity.ChatHistoryEntity) ([]float3
 	return embedding.Values, nil
 }
 
-func (g *GeminiAdapter) RecommendBookFromList(userPrompt, systemPrompt string, books []entity.BookEntity) (*handler_dto.RecommendResponseDTO, error) {
+func (g *GeminiAdapter) RecommendBookFromList(userPrompt, systemPrompt string, books []entity.BookEntity) (*entity.BookRecommendationEntity, error) {
 	ctx := context.Background()
 	minBooks := int64(1)
 	maxBooks := int64(5)
@@ -183,21 +182,9 @@ func (g *GeminiAdapter) RecommendBookFromList(userPrompt, systemPrompt string, b
 					Items: &genai.Schema{
 						Type: "object",
 						Properties: map[string]*genai.Schema{
-							"title": {
+							"id": {
 								Type:        "string",
-								Description: "title of the book",
-							},
-							"author": {
-								Type:        "string",
-								Description: "author of the book",
-							},
-							"genre": {
-								Type:        "string",
-								Description: "genre of the book",
-							},
-							"summary": {
-								Type:        "string",
-								Description: "summary of the book based on the description",
+								Description: "id of the book",
 							},
 							"reason": {
 								Type:        "string",
@@ -249,7 +236,7 @@ func (g *GeminiAdapter) RecommendBookFromList(userPrompt, systemPrompt string, b
 		return nil, fmt.Errorf("empty response from model")
 	}
 
-	var recommendation handler_dto.RecommendResponseDTO
+	var recommendation entity.BookRecommendationEntity
 	if err := json.Unmarshal(rawJSON.Bytes(), &recommendation); err != nil {
 		return nil, fmt.Errorf("parsing model response into DTO: %w", err)
 	}

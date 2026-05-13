@@ -18,17 +18,38 @@ type (
 		PagesCount    int      `json:"num_pages"`
 	}
 
-	BookRecommendation struct {
-		Title   string `json:"title"`
-		Author  string `json:"author"`
-		Genre   string `json:"genre"`
-		Summary string `json:"summary"`
-		Reason  string `json:"reason"`
+	BookResponse struct {
+		ID            string                 `json:"id"`
+		Title         string                 `json:"title"`
+		Subtitle      string                 `json:"subtitle"`
+		Description   string                 `json:"description"`
+		Authors       []BookAuthorResponse   `json:"authors"`
+		Categories    []BookCategoryResponse `json:"categories"`
+		Thumb         string                 `json:"thumbnail"`
+		Year          int16                  `json:"published_year"`
+		AverageRating float32                `json:"average_rating"`
+		RatingCount   int                    `json:"ratings_count"`
+		PageCount     int                    `json:"num_pages"`
+	}
+
+	BookAuthorResponse struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}
+
+	BookCategoryResponse struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
 	}
 
 	RecommendResponseDTO struct {
-		Description      string               `json:"description"`
-		RecommendedBooks []BookRecommendation `json:"recommended_books"`
+		Description string                    `json:"description"`
+		Books       []RecommendedBookResponse `json:"books"`
+	}
+
+	RecommendedBookResponse struct {
+		*BookResponse
+		Reason string `json:"reason"`
 	}
 )
 
@@ -58,5 +79,37 @@ func (r *BookRequest) ToBookEntity() *entity.BookEntity {
 		AverageRating: r.AverageRating,
 		RatingCount:   r.RatingsCount,
 		PageCount:     r.PagesCount,
+	}
+}
+
+func BookEntityToBookResponse(book *entity.BookEntity) *BookResponse {
+	authors := make([]BookAuthorResponse, len(book.Authors))
+	for i, author := range book.Authors {
+		authors[i] = BookAuthorResponse{
+			ID:   author.ID.String(),
+			Name: author.Name,
+		}
+	}
+
+	categories := make([]BookCategoryResponse, len(book.Categories))
+	for i, category := range book.Categories {
+		categories[i] = BookCategoryResponse{
+			ID:   category.ID.String(),
+			Name: category.Name,
+		}
+	}
+
+	return &BookResponse{
+		ID:            book.ID.String(),
+		Title:         book.Title,
+		Subtitle:      book.Subtitle,
+		Description:   book.Description,
+		Authors:       authors,
+		Categories:    categories,
+		Thumb:         book.Thumb,
+		Year:          book.Year,
+		AverageRating: book.AverageRating,
+		RatingCount:   book.RatingCount,
+		PageCount:     book.PageCount,
 	}
 }

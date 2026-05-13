@@ -6,7 +6,6 @@ package _interface
 
 import (
 	"ai-agent/entity"
-	"ai-agent/handler/handler_dto"
 
 	mock "github.com/stretchr/testify/mock"
 )
@@ -237,23 +236,23 @@ func (_c *MockAgentAdapter_EmbedMessage_Call) RunAndReturn(run func(text string)
 }
 
 // RecommendBookFromList provides a mock function for the type MockAgentAdapter
-func (_mock *MockAgentAdapter) RecommendBookFromList(userPrompt string, systemPrompt string, b []entity.BookEntity) (*handler_dto.RecommendResponseDTO, error) {
+func (_mock *MockAgentAdapter) RecommendBookFromList(userPrompt string, systemPrompt string, b []entity.BookEntity) (*entity.BookRecommendationEntity, error) {
 	ret := _mock.Called(userPrompt, systemPrompt, b)
 
 	if len(ret) == 0 {
 		panic("no return value specified for RecommendBookFromList")
 	}
 
-	var r0 *handler_dto.RecommendResponseDTO
+	var r0 *entity.BookRecommendationEntity
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(string, string, []entity.BookEntity) (*handler_dto.RecommendResponseDTO, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(string, string, []entity.BookEntity) (*entity.BookRecommendationEntity, error)); ok {
 		return returnFunc(userPrompt, systemPrompt, b)
 	}
-	if returnFunc, ok := ret.Get(0).(func(string, string, []entity.BookEntity) *handler_dto.RecommendResponseDTO); ok {
+	if returnFunc, ok := ret.Get(0).(func(string, string, []entity.BookEntity) *entity.BookRecommendationEntity); ok {
 		r0 = returnFunc(userPrompt, systemPrompt, b)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*handler_dto.RecommendResponseDTO)
+			r0 = ret.Get(0).(*entity.BookRecommendationEntity)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(string, string, []entity.BookEntity) error); ok {
@@ -300,12 +299,12 @@ func (_c *MockAgentAdapter_RecommendBookFromList_Call) Run(run func(userPrompt s
 	return _c
 }
 
-func (_c *MockAgentAdapter_RecommendBookFromList_Call) Return(recommendResponseDTO *handler_dto.RecommendResponseDTO, err error) *MockAgentAdapter_RecommendBookFromList_Call {
-	_c.Call.Return(recommendResponseDTO, err)
+func (_c *MockAgentAdapter_RecommendBookFromList_Call) Return(bookRecommendationEntity *entity.BookRecommendationEntity, err error) *MockAgentAdapter_RecommendBookFromList_Call {
+	_c.Call.Return(bookRecommendationEntity, err)
 	return _c
 }
 
-func (_c *MockAgentAdapter_RecommendBookFromList_Call) RunAndReturn(run func(userPrompt string, systemPrompt string, b []entity.BookEntity) (*handler_dto.RecommendResponseDTO, error)) *MockAgentAdapter_RecommendBookFromList_Call {
+func (_c *MockAgentAdapter_RecommendBookFromList_Call) RunAndReturn(run func(userPrompt string, systemPrompt string, b []entity.BookEntity) (*entity.BookRecommendationEntity, error)) *MockAgentAdapter_RecommendBookFromList_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -1,4 +1,4 @@
-import type { RecommendResponse } from '../../types/book'
+import type { RecommendResponse } from '../../../../types/book'
 
 export interface HistoryEntry {
 	prompt: string

@@ -1,10 +1,13 @@
 package handler
 
 import (
+	"ai-agent/entity"
 	"ai-agent/handler/handler_dto"
 	_interface "ai-agent/interface"
+	"fmt"
 	"log"
 	"net/http"
+	"slices"
 
 	"ai-agent/entity/errormodels"
 
@@ -58,13 +61,13 @@ func (b *BookHandler) CreateBook(c *gin.Context) {
 }
 
 func (b *BookHandler) GetBookRecommendations(c *gin.Context) {
-	prompt := c.Query("prompt")
-	if prompt == "" {
-		b.handleError(c, errormodels.ErrBadRequest, "prompt is required", "Get Parameter \"prompt\" is required")
+	query := c.Query("query")
+	if query == "" {
+		b.handleError(c, errormodels.ErrBadRequest, "query is required", "Get Parameter \"prompt\" is required")
 		return
 	}
 
-	books, err := b.bu.GetBookRecommendations(prompt)
+	books, err := b.bu.SearchForRelevantBooksByUserQuery(query)
 	if err != nil {
 		b.handleError(c, errormodels.ErrGeneric, err.Error())
 		return
@@ -76,13 +79,40 @@ func (b *BookHandler) GetBookRecommendations(c *gin.Context) {
 		return
 	}
 
-	recommendations, err := b.au.RecommendBookFromList(prompt, sysIns, books)
+	recommendations, err := b.au.RecommendBookFromList(query, sysIns, books)
 	if err != nil {
 		b.handleError(c, errormodels.ErrGeneric, err.Error())
 		return
 	}
 
-	c.JSON(http.StatusOK, recommendations)
+	enriched, errors := enrichBookRecommendations(recommendations, books)
+	if len(errors) > 0 {
+		b.handleError(c, errormodels.ErrGeneric, "Some books could not be enriched with details: "+fmt.Sprint(errors))
+		return
+	}
+
+	c.JSON(http.StatusOK, enriched)
+}
+
+func (b *BookHandler) SearchForRelevantBooks(c *gin.Context) {
+	query := c.Query("query")
+	if query == "" {
+		b.handleError(c, errormodels.ErrBadRequest, "query is required", "Get Parameter \"prompt\" is required")
+		return
+	}
+
+	books, err := b.bu.SearchForRelevantBooksByUserQuery(query)
+	if err != nil {
+		b.handleError(c, errormodels.ErrGeneric, err.Error())
+		return
+	}
+
+	resp := make([]*handler_dto.BookResponse, len(books))
+	for i, book := range books {
+		resp[i] = handler_dto.BookEntityToBookResponse(&book)
+	}
+
+	c.JSON(http.StatusOK, resp)
 }
 
 func (ctrl *BookHandler) handleError(c *gin.Context, code errormodels.ErrorCodes, debugMsg string, userMessage ...string) {
@@ -93,4 +123,26 @@ func (ctrl *BookHandler) handleError(c *gin.Context, code errormodels.ErrorCodes
 	c.AbortWithStatusJSON(formatted.Code, gin.H{
 		"message": formatted.Message,
 	})
+}
+
+func enrichBookRecommendations(r *entity.BookRecommendationEntity, books []entity.BookEntity) (*handler_dto.RecommendResponseDTO, []error) {
+	recommendedBooks := make([]handler_dto.RecommendedBookResponse, 0, len(r.RecommendedBooks))
+	err := make([]error, 0)
+
+	for _, rec := range r.RecommendedBooks {
+		index := slices.IndexFunc(books, func(b entity.BookEntity) bool {
+			return *b.ID == *rec.ID
+		})
+
+		if index == -1 {
+			err = append(err, fmt.Errorf("%s", *rec.ID))
+			continue
+		}
+
+		recommendedBooks = append(recommendedBooks, handler_dto.RecommendedBookResponse{
+			BookResponse: handler_dto.BookEntityToBookResponse(&books[index]),
+			Reason:       rec.Reason,
+		})
+	}
+	return &handler_dto.RecommendResponseDTO{Description: r.Description, Books: recommendedBooks}, err
 }

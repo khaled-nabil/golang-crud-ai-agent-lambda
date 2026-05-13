@@ -1,4 +1,4 @@
-import { useCookies as useReactCookies } from 'react-cookie'
+import { Cookies, useCookies as useReactCookies } from 'react-cookie'
 
 export const COOKIE_NAMES = {
 	USER_ID: 'user_id',
@@ -18,4 +18,8 @@ const useCookies = (cookieNames: CookieName[]) => {
 	return { cookies, setCookies, removeCookie }
 }
 
-export { useCookies }
+const cookieStore = new Cookies(null, { path: '/' })
+
+const getCookie = <T extends CookieName>(name: T): CookieValues[T] => cookieStore.get(name)
+
+export { useCookies, getCookie }
