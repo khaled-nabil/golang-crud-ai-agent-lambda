@@ -7,10 +7,10 @@ import type { RecommendResponse } from '../../../../types/book'
 
 export const useRecommendBooks = () =>
 	useMutation<RecommendResponse, Error, string>({
-		mutationFn: async (prompt) => {
+		mutationFn: async (query) => {
 			try {
 				const { data } = await http.get<RecommendResponse>('/api/v1/book/recommendations', {
-					params: { prompt },
+					params: { query },
 				})
 				return data
 			} catch (err) {

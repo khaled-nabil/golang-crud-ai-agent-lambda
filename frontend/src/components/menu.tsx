@@ -20,6 +20,11 @@ const Menu: React.FC<MenuProps> = ({ onToggle }) => {
 					</ListItemButton>
 				</ListItem>
 				<ListItem disablePadding>
+					<ListItemButton component={RouterLink} to="/book">
+						<ListItemText primary={t('book.title')} />
+					</ListItemButton>
+				</ListItem>
+				<ListItem disablePadding>
 					<ListItemButton component={RouterLink} to="/book/recommend">
 						<ListItemText primary={t('bookRecommend.title')} />
 					</ListItemButton>

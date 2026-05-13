@@ -1,4 +1,9 @@
 {
+	"book": {
+		"query": "Search for a book",
+		"queryPlaceholder": "e.g. A thrilling sci-fi novel about time travel",
+		"queryError": "Query must be at least 5 characters long"
+	},
 	"login": {
 		"title": "Sign in",
 		"emailLabel": "Email",
