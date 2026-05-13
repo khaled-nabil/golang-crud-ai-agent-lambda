@@ -31,6 +31,14 @@ type (
 		ID   *uuid.UUID
 		Name string
 	}
+
+	BookRecommendationEntity struct {
+		Description string
+		RecommendedBooks       []struct {
+			ID     *uuid.UUID
+			Reason string
+		}
+	}
 )
 
 func (b *BookEntity) GetAuthorNames() string {

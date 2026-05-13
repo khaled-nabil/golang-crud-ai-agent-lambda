@@ -64,7 +64,7 @@ func TestBookUsecase_Insert(t *testing.T) {
 }
 
 func TestBookUsecase_GetBookRecommendations(t *testing.T) {
-	prompt := "science fiction books"
+	query := "science fiction books"
 
 	t.Run("success", func(t *testing.T) {
 		emMock := interfacemocks.NewMockEmbeddingModel(t)
@@ -76,10 +76,10 @@ func TestBookUsecase_GetBookRecommendations(t *testing.T) {
 			{Title: "Dune"},
 			{Title: "Foundation"},
 		}
-		emMock.EXPECT().EmbedSearchQuery(prompt).Return(embedding, nil)
+		emMock.EXPECT().EmbedSearchQuery(query).Return(embedding, nil)
 		repoMock.EXPECT().SearchForRelevantBook(embedding).Return(books, nil)
 
-		result, err := u.GetBookRecommendations(prompt)
+		result, err := u.SearchForRelevantBooksByUserQuery(query)
 
 		require.NoError(t, err)
 		require.Len(t, result, 2)
@@ -91,9 +91,9 @@ func TestBookUsecase_GetBookRecommendations(t *testing.T) {
 		repoMock := interfacemocks.NewMockBookRepo(t)
 		u := NewBookUsecase(emMock, repoMock)
 
-		emMock.EXPECT().EmbedSearchQuery(prompt).Return(nil, errors.New("embed failed"))
+		emMock.EXPECT().EmbedSearchQuery(query).Return(nil, errors.New("embed failed"))
 
-		result, err := u.GetBookRecommendations(prompt)
+		result, err := u.SearchForRelevantBooksByUserQuery(query)
 
 		require.Error(t, err)
 		require.Nil(t, result)
@@ -106,10 +106,10 @@ func TestBookUsecase_GetBookRecommendations(t *testing.T) {
 		u := NewBookUsecase(emMock, repoMock)
 
 		embedding := []float32{0.5, 0.6}
-		emMock.EXPECT().EmbedSearchQuery(prompt).Return(embedding, nil)
+		emMock.EXPECT().EmbedSearchQuery(query).Return(embedding, nil)
 		repoMock.EXPECT().SearchForRelevantBook(embedding).Return(nil, errors.New("search failed"))
 
-		result, err := u.GetBookRecommendations(prompt)
+		result, err := u.SearchForRelevantBooksByUserQuery(query)
 
 		require.Error(t, err)
 		require.Nil(t, result)
