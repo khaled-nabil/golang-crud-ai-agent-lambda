@@ -1,11 +1,8 @@
 import { useEffect } from 'react'
-import { Alert, Box, Button, Container, Paper, TextField } from '@mui/material'
+import { getCurrentUser } from 'aws-amplify/auth'
+import { Box, Container } from '@mui/material'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { Authenticator, useAuthenticator } from '@aws-amplify/ui-react'
-import { getCurrentUser } from 'aws-amplify/auth'
-import { useTranslation } from 'react-i18next'
-
-import type { LoginFormValues } from './-types'
 
 type LoginSearch = {
 	redirect?: string
@@ -25,8 +22,6 @@ const RedirectWhenAuthenticated = ({ redirectTo }: { redirectTo?: string }) => {
 }
 
 const LoginPage = () => {
-	const { t } = useTranslation()
-	const navigate = useNavigate()
 	const { redirect: redirectTo } = Route.useSearch()
 
 	return (
