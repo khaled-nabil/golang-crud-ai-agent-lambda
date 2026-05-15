@@ -3,17 +3,20 @@ import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-
 import { AppBar, Tooltip, Box, Toolbar, IconButton, Container, Drawer } from '@mui/material'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
+import { getCurrentUser, signOut } from 'aws-amplify/auth'
 
-import { COOKIE_NAMES, getCookie, useCookies } from '../utils/cookies'
+import { COOKIE_NAMES, useCookies } from '../utils/cookies'
 import { useState } from 'react'
 import Menu from '../components/menu'
 
 export const Route = createFileRoute('/_authenticated')({
-	beforeLoad: ({ location }) => {
-		if (!getCookie(COOKIE_NAMES.USER_ID)) {
+	beforeLoad: async ({ location }) => {
+		try {
+			await getCurrentUser()
+		} catch {
 			throw redirect({
 				to: '/login',
-				search: { redirect: location.href },
+				search: { redirect: location.pathname + location.search },
 			})
 		}
 	},
@@ -25,15 +28,14 @@ function AuthenticatedLayout() {
 
 	const { t } = useTranslation()
 	const navigate = useNavigate()
-	const { removeCookie } = useCookies([COOKIE_NAMES.USER_ID])
-
-	const handleLogout = () => {
-		removeCookie(COOKIE_NAMES.USER_ID)
-		navigate({ to: '/login', replace: true })
-	}
 
 	const toggleDrawer = (newOpen: boolean) => () => {
 		setOpen(newOpen)
+	}
+
+	const handleLogout = async () => {
+		await signOut()
+		navigate({ to: '/login', replace: true })
 	}
 
 	return (
