@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ListItem, ListItemButton, ListItemText, Box, List, ListItemAvatar } from '@mui/material'
+import { ListItemButton, ListItemText, Box, List, ListItemAvatar } from '@mui/material'
 import { Link as RouterLink } from '@tanstack/react-router'
 import HomeFilledIcon from '@mui/icons-material/HomeFilled'
 import ManageSearchIcon from '@mui/icons-material/ManageSearch'

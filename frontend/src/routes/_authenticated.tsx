@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
 import {
 	AppBar,
 	Tooltip,
@@ -15,30 +16,16 @@ import {
 import { deepOrange } from '@mui/material/colors'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
-import { getCurrentUser, signOut  } from 'aws-amplify/auth'
+import { getCurrentUser, signOut } from 'aws-amplify/auth'
 
 import Menu from '../components/menu'
+import { createUserQueryOptions } from '../queryOptions/userQuery'
 
-export const Route = createFileRoute('/_authenticated')({
-	beforeLoad: async ({ location }) => {
-		try {
-			await getCurrentUser()
-		} catch {
-			throw redirect({
-				to: '/login',
-				search: { redirect: location.pathname + location.search },
-			})
-		}
-	},
-	component: AuthenticatedLayout,
-})
-
-function AuthenticatedLayout() {
-	const [open, setOpen] = useState(false)
-	const [user, setUser] = useState<{ username: string; id: string }>()
-
-	const { t } = useTranslation()
+const AuthenticatedLayout = () => {
 	const navigate = useNavigate()
+	const { t } = useTranslation()
+	const [open, setOpen] = useState(false)
+	const { data, isLoading } = useQuery(createUserQueryOptions())
 
 	const toggleDrawer = (newOpen: boolean) => () => {
 		setOpen(newOpen)
@@ -48,13 +35,6 @@ function AuthenticatedLayout() {
 		await signOut()
 		navigate({ to: '/login', replace: true })
 	}
-
-	useEffect(() => {
-		;(async () => {
-			const { username, userId } = await getCurrentUser()
-			setUser({ username, id: userId })
-		})()
-	}, [])
 
 	return (
 		<Box>
@@ -67,24 +47,21 @@ function AuthenticatedLayout() {
 									<MenuIcon />
 								</IconButton>
 							</Grid>
-							<Grid></Grid>
+							{data && !isLoading && (
+								<Grid container>
+									<Grid sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+										<Avatar sx={{ bgcolor: deepOrange[500] }} variant="square">
+											{data.name[0]}
+										</Avatar>
+										{data.name}
+									</Grid>
+								</Grid>
+							)}
 						</Grid>
 						<Box sx={{ typography: 'h6', flexGrow: 1 }}>{t('dashboard.title')}</Box>
-						<Grid container>
-							<Grid>
-								{user?.username}
-								<Avatar sx={{ bgcolor: deepOrange[500] }} variant="square">
-									{user?.username[0]}
-								</Avatar>
-							</Grid>
-						</Grid>
 						<Grid>
 							<Tooltip title={t('dashboard.logoutTooltip')}>
-								<IconButton
-									color="inherit"
-									onClick={handleLogout}
-									aria-label={t('dashboard.logoutAriaLabel')}
-								>
+								<IconButton onClick={handleLogout} aria-label={t('dashboard.logoutAriaLabel')}>
 									<LogoutIcon />
 								</IconButton>
 							</Tooltip>
@@ -102,3 +79,17 @@ function AuthenticatedLayout() {
 		</Box>
 	)
 }
+
+export const Route = createFileRoute('/_authenticated')({
+	beforeLoad: async ({ location }) => {
+		try {
+			await getCurrentUser()
+		} catch {
+			throw redirect({
+				to: '/login',
+				search: { redirect: location.pathname + location.search },
+			})
+		}
+	},
+	component: AuthenticatedLayout,
+})
