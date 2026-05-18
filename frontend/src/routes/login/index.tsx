@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { getCurrentUser } from 'aws-amplify/auth'
+import { getCurrentUser } from '@aws-amplify/auth'
 import { Box, Container } from '@mui/material'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { Authenticator, useAuthenticator } from '@aws-amplify/ui-react'
@@ -27,7 +27,7 @@ const LoginPage = () => {
 	return (
 		<Container maxWidth="xs" sx={{ mt: 12 }}>
 			<Box>
-				<Authenticator />
+				<Authenticator formFields={{ signUp: { given_name: { isRequired: true } } }} />
 				<RedirectWhenAuthenticated redirectTo={redirectTo} />
 			</Box>
 		</Container>
@@ -40,7 +40,7 @@ export const Route = createFileRoute('/login/')({
 	}),
 	beforeLoad: async ({ search }) => {
 		try {
-			getCurrentUser()
+			await getCurrentUser()
 			throw redirect({ to: search.redirect ?? '/', replace: true })
 		} catch {}
 	},
