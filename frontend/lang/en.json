@@ -24,8 +24,11 @@
 		"welcomeTitle": "Welcome!",
 		"welcomeBody": "You are logged in."
 	},
+	"bookSearch": {
+		"title": "Search for a book"
+	},
 	"bookRecommend": {
-		"title": "Request a book",
+		"title": "Recommend a book",
 		"description": "Describe what kind of book you're looking for and we'll recommend some for you.",
 		"promptLabel": "What kind of book are you looking for?",
 		"promptPlaceholder": "e.g. A thrilling sci-fi novel about time travel",

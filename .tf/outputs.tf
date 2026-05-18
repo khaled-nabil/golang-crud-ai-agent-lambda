@@ -40,3 +40,11 @@ output "db_endpoint" {
 output "db_port" {
   value = module.rds.db_port
 }
+
+output "user_pool_id" {
+  value = module.cognito.user_pool_id
+}
+
+output "user_pool_client_id" {
+  value = module.cognito.user_pool_client_id
+}

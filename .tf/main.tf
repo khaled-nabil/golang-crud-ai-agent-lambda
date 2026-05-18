@@ -104,3 +104,10 @@ module "frontend_static_site" {
   api_gateway_stage_name  = module.ai_agent_api_gateway.stage_name
   api_gateway_region      = var.aws_region
 }
+
+module "cognito" {
+  source = "./modules/cognito"
+
+  function_name = var.function_name
+  environment   = var.environment
+}

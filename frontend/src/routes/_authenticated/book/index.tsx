@@ -20,11 +20,7 @@ import { useMutation } from '@tanstack/react-query'
 import BookCard from './-components/BookCard'
 import axios from 'axios'
 
-export const Route = createFileRoute('/_authenticated/book/')({
-	component: BookPage,
-})
-
-function BookPage() {
+const BookPage = () => {
 	const { t } = useTranslation()
 	const searchBooks = useMutation<Book[], Error, string>({
 		mutationFn: async (query: string) => {
@@ -111,3 +107,7 @@ function BookPage() {
 		</>
 	)
 }
+
+export const Route = createFileRoute('/_authenticated/book/')({
+	component: BookPage,
+})

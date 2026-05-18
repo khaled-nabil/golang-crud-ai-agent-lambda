@@ -1,39 +1,39 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router'
-import { AppBar, Tooltip, Box, Toolbar, IconButton, Container, Drawer } from '@mui/material'
+import { useQuery } from '@tanstack/react-query'
+import {
+	AppBar,
+	Tooltip,
+	Box,
+	Toolbar,
+	IconButton,
+	Container,
+	Drawer,
+	Avatar,
+	Grid,
+} from '@mui/material'
+import { deepOrange } from '@mui/material/colors'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
+import { getCurrentUser, signOut } from 'aws-amplify/auth'
 
-import { COOKIE_NAMES, getCookie, useCookies } from '../utils/cookies'
-import { useState } from 'react'
 import Menu from '../components/menu'
+import { createUserQueryOptions } from '../queryOptions/userQuery'
 
-export const Route = createFileRoute('/_authenticated')({
-	beforeLoad: ({ location }) => {
-		if (!getCookie(COOKIE_NAMES.USER_ID)) {
-			throw redirect({
-				to: '/login',
-				search: { redirect: location.href },
-			})
-		}
-	},
-	component: AuthenticatedLayout,
-})
-
-function AuthenticatedLayout() {
-	const [open, setOpen] = useState(false)
-
-	const { t } = useTranslation()
+const AuthenticatedLayout = () => {
 	const navigate = useNavigate()
-	const { removeCookie } = useCookies([COOKIE_NAMES.USER_ID])
-
-	const handleLogout = () => {
-		removeCookie(COOKIE_NAMES.USER_ID)
-		navigate({ to: '/login', replace: true })
-	}
+	const { t } = useTranslation()
+	const [open, setOpen] = useState(false)
+	const { data, isLoading } = useQuery(createUserQueryOptions())
 
 	const toggleDrawer = (newOpen: boolean) => () => {
 		setOpen(newOpen)
+	}
+
+	const handleLogout = async () => {
+		await signOut()
+		navigate({ to: '/login', replace: true })
 	}
 
 	return (
@@ -41,21 +41,31 @@ function AuthenticatedLayout() {
 			<AppBar position="static">
 				<Container maxWidth="xl">
 					<Toolbar>
-						<Box sx={{ flexGrow: 1 }}>
-							<IconButton size="large" onClick={toggleDrawer(true)}>
-								<MenuIcon />
-							</IconButton>
-						</Box>
+						<Grid container sx={{ flexGrow: 1 }}>
+							<Grid>
+								<IconButton size="large" onClick={toggleDrawer(true)}>
+									<MenuIcon />
+								</IconButton>
+							</Grid>
+							{data && !isLoading && (
+								<Grid container>
+									<Grid sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+										<Avatar sx={{ bgcolor: deepOrange[500] }} variant="square">
+											{data.name[0]}
+										</Avatar>
+										{data.name}
+									</Grid>
+								</Grid>
+							)}
+						</Grid>
 						<Box sx={{ typography: 'h6', flexGrow: 1 }}>{t('dashboard.title')}</Box>
-						<Tooltip title={t('dashboard.logoutTooltip')}>
-							<IconButton
-								color="inherit"
-								onClick={handleLogout}
-								aria-label={t('dashboard.logoutAriaLabel')}
-							>
-								<LogoutIcon />
-							</IconButton>
-						</Tooltip>
+						<Grid>
+							<Tooltip title={t('dashboard.logoutTooltip')}>
+								<IconButton onClick={handleLogout} aria-label={t('dashboard.logoutAriaLabel')}>
+									<LogoutIcon />
+								</IconButton>
+							</Tooltip>
+						</Grid>
 					</Toolbar>
 				</Container>
 			</AppBar>
@@ -69,3 +79,17 @@ function AuthenticatedLayout() {
 		</Box>
 	)
 }
+
+export const Route = createFileRoute('/_authenticated')({
+	beforeLoad: async ({ location }) => {
+		try {
+			await getCurrentUser()
+		} catch {
+			throw redirect({
+				to: '/login',
+				search: { redirect: location.pathname + location.search },
+			})
+		}
+	},
+	component: AuthenticatedLayout,
+})
