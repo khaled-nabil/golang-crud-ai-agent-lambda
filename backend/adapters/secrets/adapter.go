@@ -3,7 +3,6 @@ package secrets
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"os"
 
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -52,8 +51,6 @@ func loadSecrets() (*AppConfig, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	fmt.Printf("Successfully loaded secrets: %+v\n", appConfig)
 
 	return &appConfig, nil
 }
