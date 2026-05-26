@@ -1,9 +1,9 @@
 CREATE TABLE IF NOT EXISTS chat (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid (),
     user_id UUID NOT NULL,
     message TEXT NOT NULL,
     response TEXT NOT NULL,
-    embedding vector (1536) NOT NULL,
+    embedding vector (768) NOT NULL,
     created_at TIMESTAMP NOT NULL
 );
 

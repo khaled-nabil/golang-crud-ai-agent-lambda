@@ -20,7 +20,7 @@ type GeminiAdapter struct {
 var (
 	temperature   = float32(0.2)
 	maxTokens     = int32(1024)
-	embeddingSize = int32(1536)
+	embeddingSize = int32(768)
 )
 
 const (
