@@ -1,6 +1,6 @@
 # Makefile
 
-.PHONY: build lint deps deploy-lambda
+.PHONY: build lint deps deploy-lambda test
 
 # Install dependencies
 deps:
@@ -9,6 +9,9 @@ deps:
 # Run linter
 lint:
 	golangci-lint run ./...
+
+test:
+	go test -v ./...
 
 build:
 	mkdir -p ./.build

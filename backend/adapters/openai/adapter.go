@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"os"
 	"strings"
 
@@ -95,8 +94,6 @@ func (g *OpenAIAdapter) Chat(userInput string, systemPrompt string, history []en
 	if len(resp.Choices) == 0 {
 		return nil, fmt.Errorf("openai no response received")
 	}
-
-	log.Printf("resp", resp.Choices[0].Message.Content)
 
 	var tr ChatResp
 
