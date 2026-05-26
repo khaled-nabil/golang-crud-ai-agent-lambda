@@ -1,12 +1,10 @@
 package openai_adapter
 
 import (
-	"ai-agent/adapters/secrets"
 	"ai-agent/entity"
 	"context"
 	"encoding/json"
 	"fmt"
-	"os"
 	"strings"
 
 	"github.com/invopop/jsonschema"
@@ -15,7 +13,9 @@ import (
 )
 
 type OpenAIAdapter struct {
-	client *openai.Client
+	client          *openai.Client
+	generativeModel string
+	embeddingModel  string
 }
 
 var (
@@ -25,8 +25,6 @@ var (
 )
 
 const (
-	generativeModel            = "gemma4:e4b"
-	embeddingModel             = "nomic-embed-text"
 	embeddingQueryTaskType     = "search_query: "
 	embeddingRetrievalTaskType = "search_document: "
 )
@@ -36,13 +34,25 @@ type ChatResp struct {
 	Reason string `json:"reason" jsonschema:"description=Reason behind the response and why did it make sense"`
 }
 
-func NewOpenAIAdapter(cfg *secrets.AppConfig) (*OpenAIAdapter, error) {
+func NewOpenAIAdapter(host, gen, embd string) (*OpenAIAdapter, error) {
+	ctx := context.Background()
+
 	c := openai.NewClient(
-		option.WithBaseURL(fmt.Sprintf("%s%s", os.Getenv("OLLAMA_HOST"), "/v1")),
+		option.WithBaseURL(fmt.Sprintf("%s%s", host, "/v1")),
 	)
 
+	if _, err := c.Models.Get(ctx, gen); err != nil {
+		return nil, fmt.Errorf("OpenAI Generative Model %w", err)
+	}
+
+	if _, err := c.Models.Get(ctx, embd); err != nil {
+		return nil, fmt.Errorf("OpenAI Embedding Model %w", err)
+	}
+
 	return &OpenAIAdapter{
-		client: &c,
+		client:          &c,
+		generativeModel: gen,
+		embeddingModel:  embd,
 	}, nil
 }
 
@@ -58,7 +68,7 @@ func (g *OpenAIAdapter) sendChatWithHistory(systemPrompt string, history []opena
 	var ChatRespSchema = generateSchema[ChatResp]()
 
 	s, err := g.client.Chat.Completions.New(ctx, openai.ChatCompletionNewParams{
-		Model:               generativeModel,
+		Model:               g.generativeModel,
 		MaxCompletionTokens: openai.Int(maxTokens),
 		Temperature:         openai.Float(temperature),
 		Messages:            h,
@@ -112,7 +122,7 @@ func (g *OpenAIAdapter) EmbedMessage(t string) ([]float32, error) {
 	result, err := g.client.Embeddings.New(
 		context.Background(),
 		openai.EmbeddingNewParams{
-			Model:      embeddingModel,
+			Model:      g.embeddingModel,
 			Input:      openai.EmbeddingNewParamsInputUnion{OfString: openai.String(fmt.Sprint(embeddingQueryTaskType, t))},
 			Dimensions: openai.Int(embeddingSize),
 		},
@@ -134,7 +144,7 @@ func (g *OpenAIAdapter) EmbedConverastion(h *entity.ChatHistoryEntity) ([]float3
 	result, err := g.client.Embeddings.New(
 		context.Background(),
 		openai.EmbeddingNewParams{
-			Model: embeddingModel,
+			Model: g.embeddingModel,
 			Input: openai.EmbeddingNewParamsInputUnion{OfString: openai.String(
 				fmt.Sprint(embeddingRetrievalTaskType, "user input: ", h.UserInput, "assistant response: %s", h.Response),
 			)},
@@ -191,7 +201,7 @@ func (g *OpenAIAdapter) RecommendBookFromList(userPrompt, systemPrompt string, b
 			},
 		},
 		Messages: prompt,
-		Model:    generativeModel,
+		Model:    g.generativeModel,
 	}, nil)
 	if err != nil {
 		return nil, fmt.Errorf("openai get recommendations: %w", err)

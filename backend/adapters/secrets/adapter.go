@@ -12,7 +12,6 @@ import (
 type (
 	AppConfig struct {
 		GeminiAPIKey string `json:"GEMINI_API_KEY"`
-		ModelID      string `json:"MODEL_ID"`
 		DBHost       string `json:"DB_HOST"`
 		DBPort       string `json:"DB_PORT"`
 		DBName       string `json:"DB_NAME"`

@@ -13,8 +13,9 @@ import (
 )
 
 type GeminiAdapter struct {
-	model  string
-	client *genai.Client
+	client          *genai.Client
+	generativeModel string
+	embeddingModel  string
 }
 
 var (
@@ -24,29 +25,26 @@ var (
 )
 
 const (
-	embeddingModel             = "gemini-embedding-001"
 	embeddingQeueryTaskType    = "RETRIEVAL_QUERY"
 	embeddingRetrievalTaskType = "RETRIEVAL_DOCUMENT"
 )
 
-func NewGeminiAdapter(cfg *secrets.AppConfig) (*GeminiAdapter, error) {
-	apiKey := cfg.GeminiAPIKey
-	modelName := cfg.ModelID
-
-	c, err := genai.NewClient(context.Background(), &genai.ClientConfig{APIKey: apiKey})
+func NewGeminiAdapter(gen, embd string, cfg *secrets.AppConfig) (*GeminiAdapter, error) {
+	c, err := genai.NewClient(context.Background(), &genai.ClientConfig{APIKey: cfg.GeminiAPIKey})
 	if err != nil {
-		return nil, fmt.Errorf("failed to create genai client: %w", err)
+		return nil, fmt.Errorf("create genai client: %w", err)
 	}
 
 	return &GeminiAdapter{
-		client: c,
-		model:  modelName,
+		client:          c,
+		generativeModel: gen,
+		embeddingModel:  embd,
 	}, nil
 }
 
 func (g *GeminiAdapter) createChat(systemPrompt string, history []*genai.Content) (*genai.Chat, *context.Context, error) {
 	ctx := context.Background()
-	s, e := g.client.Chats.Create(ctx, g.model, &genai.GenerateContentConfig{
+	s, e := g.client.Chats.Create(ctx, g.generativeModel, &genai.GenerateContentConfig{
 		Temperature:      &temperature,
 		ResponseMIMEType: "text/plain",
 		MaxOutputTokens:  maxTokens,
@@ -110,7 +108,7 @@ func (g *GeminiAdapter) Chat(userInput string, systemPrompt string, history []en
 func (g *GeminiAdapter) EmbedMessage(t string) ([]float32, error) {
 	result, err := g.client.Models.EmbedContent(
 		context.Background(),
-		embeddingModel,
+		g.embeddingModel,
 		[]*genai.Content{
 			genai.NewContentFromText(t, genai.RoleUser),
 		},
@@ -131,7 +129,7 @@ func (g *GeminiAdapter) EmbedMessage(t string) ([]float32, error) {
 func (g *GeminiAdapter) EmbedConverastion(h *entity.ChatHistoryEntity) ([]float32, error) {
 	result, err := g.client.Models.EmbedContent(
 		context.Background(),
-		embeddingModel,
+		g.embeddingModel,
 		[]*genai.Content{
 			genai.NewContentFromText(h.UserInput, genai.RoleUser),
 			genai.NewContentFromText(h.Response, genai.RoleUser),
@@ -155,7 +153,7 @@ func (g *GeminiAdapter) RecommendBookFromList(userPrompt, systemPrompt string, b
 	minBooks := int64(1)
 	maxBooks := int64(5)
 
-	c, err := g.client.Chats.Create(ctx, g.model, &genai.GenerateContentConfig{
+	c, err := g.client.Chats.Create(ctx, g.generativeModel, &genai.GenerateContentConfig{
 		Temperature:      &temperature,
 		ResponseMIMEType: "application/json",
 		MaxOutputTokens:  maxTokens,

@@ -46,7 +46,6 @@ module "ai_agent_secrets" {
 
   secret_name    = "${var.function_name}-${var.environment}-secret"
   gemini_api_key = var.gemini_api_key
-  model_id       = var.model_id
   db_host        = module.rds.db_endpoint
   db_port        = module.rds.db_port
   db_name        = var.db_name
@@ -66,8 +65,12 @@ module "ai-agent-lambda" {
   app_name                 = "ai-agent"
   placeholder_archive_path = "${path.module}/assets/lambda/bootstrap.zip"
 
-  secrets_arn = module.ai_agent_secrets.secret_arn
-  ollama_host = var.ollama_host
+  secrets_arn                = module.ai_agent_secrets.secret_arn
+  ollama_host                = var.ollama_host
+  ollama_generative_model_id = var.ollama_generative_model_id
+  ollama_embedding_model_id  = var.ollama_embedding_model_id
+  gemini_generative_model_id = var.gemini_generative_model_id
+  gemini_embedding_model_id  = var.gemini_embedding_model_id
 
   vpc_subnet_ids         = module.vpc.subnet_ids
   vpc_security_group_ids = [module.vpc.lambda_security_group_id]

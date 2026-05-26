@@ -2,7 +2,6 @@ package app
 
 import (
 	"fmt"
-	"log"
 	"os"
 
 	"ai-agent/adapters/gemini"
@@ -19,6 +18,14 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+const (
+	OLLAMA_HOST          = "OLLAMA_HOST"
+	OLLAMA_GEN_MODEL_ID  = "OLLAMA_GEN_MODEL_ID"
+	OLLAMA_EMBD_MODEL_ID = "OLLAMA_EMBD_MODEL_ID"
+	GEMINI_GEN_MODEL_ID  = "GEMINI_GEN_MODEL_ID"
+	GEMINI_EMBD_MODEL_ID = "GEMINI_EMBD_MODEL_ID"
+)
+
 // NewEngine wires all dependencies, registers routes, and returns a ready Gin engine.
 func NewEngine() (*gin.Engine, error) {
 	gin.SetMode(os.Getenv("GIN_MODE"))
@@ -31,15 +38,32 @@ func NewEngine() (*gin.Engine, error) {
 
 	var llmClient _interface.AgentAdapter
 
-	if os.Getenv("OLLAMA_HOST") != "" {
-		llmClient, err = openai_adapter.NewOpenAIAdapter(appConfig)
+	if ollamaHost, p := os.LookupEnv(OLLAMA_HOST); p {
+		genModel, p := os.LookupEnv(OLLAMA_GEN_MODEL_ID)
+		if !p {
+			return nil, fmt.Errorf("initialize OpenAI - generative model required")
+		}
+		embdModel, p := os.LookupEnv(OLLAMA_EMBD_MODEL_ID)
+		if !p {
+			return nil, fmt.Errorf("initialize OpenAI - embedding model required")
+		}
+		llmClient, err = openai_adapter.NewOpenAIAdapter(ollamaHost, genModel, embdModel)
 		if err != nil {
-			log.Printf("failed to initialize OpenAI: %s -- will try with Gemini Next", err)
+			return nil, fmt.Errorf("initialize OpenAI: %w", err)
 		}
 	}
 
-	if llmClient == nil || err != nil {
-		llmClient, err = gemini.NewGeminiAdapter(appConfig)
+	if llmClient == nil {
+		genModel, p := os.LookupEnv(GEMINI_GEN_MODEL_ID)
+		if !p {
+			return nil, fmt.Errorf("initialize OpenAI - generative model required")
+		}
+		embdModel, p := os.LookupEnv(GEMINI_EMBD_MODEL_ID)
+		if !p {
+			return nil, fmt.Errorf("initialize OpenAI - embedding model required")
+		}
+
+		llmClient, err = gemini.NewGeminiAdapter(genModel, embdModel, appConfig)
 		if err != nil {
 			return nil, fmt.Errorf("failed to initialize Gemini: %w", err)
 		}

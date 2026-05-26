@@ -22,19 +22,6 @@ variable "db_name" {
   default     = "aiagentdb"
 }
 
-variable "gemini_api_key" {
-  description = "Gemini API key"
-  type        = string
-  default     = "localstack-placeholder"
-  sensitive   = true
-}
-
-variable "model_id" {
-  description = "Model ID"
-  type        = string
-  default     = "gemini-1.5-flash"
-}
-
 variable "frontend_bucket_name" {
   description = "Optional S3 bucket name override for static frontend artifacts."
   type        = string
@@ -63,4 +50,35 @@ variable "ollama_host" {
   description = "Ollama host"
   type        = string
   default     = "http://remote-ollama-host:11434/"
+}
+
+variable "ollama_generative_model_id" {
+  description = "Ollama Generative Model ID"
+  type        = string
+  default     = "gemma4:e4b"
+}
+
+variable "ollama_embedding_model_id" {
+  description = "Ollama Emeddings Model ID"
+  type        = string
+  default     = "nomic-embed-text"
+}
+
+variable "gemini_api_key" {
+  description = "Gemini API key"
+  type        = string
+  default     = "localstack-placeholder"
+  sensitive   = true
+}
+
+variable "gemini_generative_model_id" {
+  description = "Gemini Generative Model ID"
+  type        = string
+  default     = "gemini-1.5-flash"
+}
+
+variable "gemini_embedding_model_id" {
+  description = "Gemini Emeddings Model ID"
+  type        = string
+  default     = "gemini-embedding-001"
 }
