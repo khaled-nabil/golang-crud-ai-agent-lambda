@@ -33,11 +33,11 @@ type (
 	}
 
 	BookRecommendationEntity struct {
-		Description      string
+		Description      string `json:"description" jsonschema:"description=Description of the set of books selected and the user's prompt,example=The user is looking for science fiction books with strong female protagonists. They enjoy fast-paced plots and well-developed characters."`
 		RecommendedBooks []struct {
-			ID     *uuid.UUID
-			Reason string
-		}
+			ID     *uuid.UUID `json:"id" jsonschema:"description=ID of the recommended book, exactly from provided list,example=165b4046-7daf-466c-8430-7c6c2dc2e527"`
+			Reason string     `json:"reason" jsonschema:"description=The reason this book was selected and how it matches the user's expectations,example=This book features a strong female protagonist in a fast-paced science fiction setting matching the user's preferences."`
+		} `json:"recommended_books" jsonschema:"description=list of recommended books,type=array,maxLength=10,minLength=1"`
 	}
 )
 
