@@ -24,7 +24,7 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 		conversationEmbedding := []float32{0.9, 0.8}
 
 		agentMock.EXPECT().EmbedMessage(message).Return(inputEmbedding, nil)
-		chatRepoMock.EXPECT().GetUserSimilarDocuments(userID, inputEmbedding).Return(history, nil)
+		chatRepoMock.EXPECT().GetUserSimilarChatContext(userID, inputEmbedding).Return(history, nil)
 		agentMock.EXPECT().Chat(message, systemPrompt, history).Return(chatResponse, nil)
 		agentMock.EXPECT().EmbedConverastion(chatResponse).Return(conversationEmbedding, nil)
 		chatRepoMock.EXPECT().StoreConversation(userID, chatResponse, conversationEmbedding).Return(chatResponse, nil)
@@ -56,7 +56,7 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 
 		inputEmbedding := []float32{0.1}
 		agentMock.EXPECT().EmbedMessage("hello").Return(inputEmbedding, nil)
-		chatRepoMock.EXPECT().GetUserSimilarDocuments("user-1", inputEmbedding).Return(nil, errors.New("db failed"))
+		chatRepoMock.EXPECT().GetUserSimilarChatContext("user-1", inputEmbedding).Return(nil, errors.New("db failed"))
 
 		resp, err := u.SendMessageWithHistory("user-1", "hello", "sys")
 
@@ -73,7 +73,7 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 		inputEmbedding := []float32{0.1}
 		history := []entity.ChatHistoryEntity{{UserInput: "old q", Response: "old a"}}
 		agentMock.EXPECT().EmbedMessage("hello").Return(inputEmbedding, nil)
-		chatRepoMock.EXPECT().GetUserSimilarDocuments("user-1", inputEmbedding).Return(history, nil)
+		chatRepoMock.EXPECT().GetUserSimilarChatContext("user-1", inputEmbedding).Return(history, nil)
 		agentMock.EXPECT().Chat("hello", "sys", history).Return(nil, errors.New("chat failed"))
 
 		resp, err := u.SendMessageWithHistory("user-1", "hello", "sys")
@@ -92,7 +92,7 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 		history := []entity.ChatHistoryEntity{{UserInput: "old q", Response: "old a"}}
 		chatResponse := &entity.ChatHistoryEntity{UserInput: "hello", Response: "answer"}
 		agentMock.EXPECT().EmbedMessage("hello").Return(inputEmbedding, nil)
-		chatRepoMock.EXPECT().GetUserSimilarDocuments("user-1", inputEmbedding).Return(history, nil)
+		chatRepoMock.EXPECT().GetUserSimilarChatContext("user-1", inputEmbedding).Return(history, nil)
 		agentMock.EXPECT().Chat("hello", "sys", history).Return(chatResponse, nil)
 		agentMock.EXPECT().EmbedConverastion(chatResponse).Return(nil, errors.New("embed conversation failed"))
 
@@ -113,7 +113,7 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 		chatResponse := &entity.ChatHistoryEntity{UserInput: "hello", Response: "answer"}
 		conversationEmbedding := []float32{0.9}
 		agentMock.EXPECT().EmbedMessage("hello").Return(inputEmbedding, nil)
-		chatRepoMock.EXPECT().GetUserSimilarDocuments("user-1", inputEmbedding).Return(history, nil)
+		chatRepoMock.EXPECT().GetUserSimilarChatContext("user-1", inputEmbedding).Return(history, nil)
 		agentMock.EXPECT().Chat("hello", "sys", history).Return(chatResponse, nil)
 		agentMock.EXPECT().EmbedConverastion(chatResponse).Return(conversationEmbedding, nil)
 		repoErr := errors.New("store failed")

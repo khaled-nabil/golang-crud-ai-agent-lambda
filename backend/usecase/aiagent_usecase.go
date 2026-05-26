@@ -22,7 +22,7 @@ func (s *AIAgentUsecase) SendMessageWithHistory(userID, message, sysIns string) 
 		return "", fmt.Errorf("failed to embed user input: %w", err)
 	}
 
-	similarDocuments, err := s.cr.GetUserSimilarDocuments(userID, embeddedInput)
+	similarDocuments, err := s.cr.GetUserSimilarChatContext(userID, embeddedInput)
 	if err != nil {
 		return "", fmt.Errorf("failed to retrieve user similar documents: %w", err)
 	}
