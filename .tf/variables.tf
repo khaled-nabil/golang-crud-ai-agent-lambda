@@ -58,3 +58,9 @@ variable "frontend_use_oac" {
   type        = bool
   default     = true
 }
+
+variable "ollama_host" {
+  description = "Ollama host"
+  type        = string
+  default     = "http://remote-ollama-host:11434/"
+}
