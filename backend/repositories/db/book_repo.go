@@ -9,7 +9,6 @@ import (
 
 	"ai-agent/repositories/db/repo_dto"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -45,19 +44,19 @@ func (b *BookRepository) InsertBookIfNotExists(book *entity.BookEntity) error {
 		_ = tx.Rollback(ctx)
 	}()
 
-	var authors []repo_dto.BookAuthorDTO
-	var categories []repo_dto.BookCategoryDTO
+	var authors []repo_dto.BookAuthorModel
+	var categories []repo_dto.BookCategoryModel
 
 	for _, author := range book.Authors {
-		authors = append(authors, repo_dto.BookAuthorDTO{
-			ID:   getConsistentUUID(author.Name),
+		authors = append(authors, repo_dto.BookAuthorModel{
+			ID:   GetConsistentUUID(author.Name),
 			Name: author.Name,
 		})
 	}
 
 	for _, category := range book.Categories {
-		categories = append(categories, repo_dto.BookCategoryDTO{
-			ID:   getConsistentUUID(category.Name),
+		categories = append(categories, repo_dto.BookCategoryModel{
+			ID:   GetConsistentUUID(category.Name),
 			Name: category.Name,
 		})
 	}
@@ -70,7 +69,7 @@ func (b *BookRepository) InsertBookIfNotExists(book *entity.BookEntity) error {
 		return err
 	}
 
-	bookID := getConsistentUUID(fmt.Sprintf("%s-%d-%d", book.Title, book.PageCount, book.Year))
+	bookID := GetConsistentUUID(fmt.Sprintf("%s-%d-%d", book.Title, book.PageCount, book.Year))
 	embedding := pgvector.NewVector(book.Embedding)
 
 	insertQuery := fmt.Sprintf(`
@@ -152,7 +151,7 @@ func (b *BookRepository) SearchForRelevantBook(embedding []float32) ([]entity.Bo
 	return books, nil
 }
 
-func (b *BookRepository) insertAuthors(ctx context.Context, tx pgx.Tx, authors []repo_dto.BookAuthorDTO) error {
+func (b *BookRepository) insertAuthors(ctx context.Context, tx pgx.Tx, authors []repo_dto.BookAuthorModel) error {
 	batch := &pgx.Batch{}
 
 	query := fmt.Sprintf(`
@@ -173,7 +172,7 @@ func (b *BookRepository) insertAuthors(ctx context.Context, tx pgx.Tx, authors [
 
 	return nil
 }
-func (b *BookRepository) insertCategory(ctx context.Context, tx pgx.Tx, categories []repo_dto.BookCategoryDTO) error {
+func (b *BookRepository) insertCategory(ctx context.Context, tx pgx.Tx, categories []repo_dto.BookCategoryModel) error {
 	insertCategoryQuery := fmt.Sprintf(`
 		INSERT INTO %s (id, name) 
 		VALUES ($1, $2)
@@ -195,7 +194,7 @@ func (b *BookRepository) insertCategory(ctx context.Context, tx pgx.Tx, categori
 	return nil
 }
 
-func (b *BookRepository) insertBookAuthorMap(ctx context.Context, tx pgx.Tx, bookID *pgtype.UUID, authors []repo_dto.BookAuthorDTO) error {
+func (b *BookRepository) insertBookAuthorMap(ctx context.Context, tx pgx.Tx, bookID *pgtype.UUID, authors []repo_dto.BookAuthorModel) error {
 	insertBookAuthorMapQuery := fmt.Sprintf(`
 		INSERT INTO %s (book_id, author_id) 
 		VALUES ($1, $2)
@@ -217,7 +216,7 @@ func (b *BookRepository) insertBookAuthorMap(ctx context.Context, tx pgx.Tx, boo
 	return nil
 }
 
-func (b *BookRepository) insertBookCategoryMap(ctx context.Context, tx pgx.Tx, bookID *pgtype.UUID, categories []repo_dto.BookCategoryDTO) error {
+func (b *BookRepository) insertBookCategoryMap(ctx context.Context, tx pgx.Tx, bookID *pgtype.UUID, categories []repo_dto.BookCategoryModel) error {
 	insertBookCategoryMapQuery := fmt.Sprintf(`
 		INSERT INTO %s (book_id, category_id) 
 		VALUES ($1, $2)
@@ -237,14 +236,4 @@ func (b *BookRepository) insertBookCategoryMap(ctx context.Context, tx pgx.Tx, b
 	}
 
 	return nil
-}
-
-func getConsistentUUID(input string) *pgtype.UUID {
-	namespace := uuid.NameSpaceDNS
-	generated := uuid.NewSHA1(namespace, []byte(input))
-
-	return &pgtype.UUID{
-		Bytes: generated,
-		Valid: true,
-	}
 }
