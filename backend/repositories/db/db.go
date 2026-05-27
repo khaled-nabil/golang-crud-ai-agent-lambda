@@ -24,7 +24,7 @@ func NewPostgresRepo(config *secrets.AppConfig) (*PostgresRepo, error) {
 	defer cancel()
 
 	dsn := fmt.Sprintf(
-		"postgres://%s:%s@%s:%s/%s",
+		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
 		url.QueryEscape(config.DBUser),
 		url.QueryEscape(config.DBPassword),
 		config.DBHost,

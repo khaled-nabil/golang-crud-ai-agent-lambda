@@ -21,12 +21,13 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 		inputEmbedding := []float32{0.1, 0.2}
 		history := []entity.ChatHistoryEntity{{UserInput: "old q", Response: "old a"}}
 		chatResponse := &entity.ChatHistoryEntity{UserInput: message, Response: "new answer"}
+		embedQuery := "user input: hello\nassistant response: new answer"
 		conversationEmbedding := []float32{0.9, 0.8}
 
-		agentMock.EXPECT().EmbedMessage(message).Return(inputEmbedding, nil)
+		agentMock.EXPECT().EmbedQuery(message).Return(inputEmbedding, nil)
 		chatRepoMock.EXPECT().GetUserSimilarChatContext(userID, inputEmbedding).Return(history, nil)
 		agentMock.EXPECT().Chat(message, systemPrompt, history).Return(chatResponse, nil)
-		agentMock.EXPECT().EmbedConverastion(chatResponse).Return(conversationEmbedding, nil)
+		agentMock.EXPECT().EmbedDocument(embedQuery).Return(conversationEmbedding, nil)
 		chatRepoMock.EXPECT().StoreConversation(userID, chatResponse, conversationEmbedding).Return(chatResponse, nil)
 
 		resp, err := u.SendMessageWithHistory(userID, message, systemPrompt)
@@ -40,7 +41,7 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 		chatRepoMock := interfacemocks.NewMockChatRepo(t)
 		u := NewAIAgentUsecase(agentMock, chatRepoMock)
 
-		agentMock.EXPECT().EmbedMessage("hello").Return(nil, errors.New("embed failed"))
+		agentMock.EXPECT().EmbedQuery("hello").Return(nil, errors.New("embed failed"))
 
 		resp, err := u.SendMessageWithHistory("user-1", "hello", "sys")
 
@@ -55,7 +56,7 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 		u := NewAIAgentUsecase(agentMock, chatRepoMock)
 
 		inputEmbedding := []float32{0.1}
-		agentMock.EXPECT().EmbedMessage("hello").Return(inputEmbedding, nil)
+		agentMock.EXPECT().EmbedQuery("hello").Return(inputEmbedding, nil)
 		chatRepoMock.EXPECT().GetUserSimilarChatContext("user-1", inputEmbedding).Return(nil, errors.New("db failed"))
 
 		resp, err := u.SendMessageWithHistory("user-1", "hello", "sys")
@@ -72,7 +73,7 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 
 		inputEmbedding := []float32{0.1}
 		history := []entity.ChatHistoryEntity{{UserInput: "old q", Response: "old a"}}
-		agentMock.EXPECT().EmbedMessage("hello").Return(inputEmbedding, nil)
+		agentMock.EXPECT().EmbedQuery("hello").Return(inputEmbedding, nil)
 		chatRepoMock.EXPECT().GetUserSimilarChatContext("user-1", inputEmbedding).Return(history, nil)
 		agentMock.EXPECT().Chat("hello", "sys", history).Return(nil, errors.New("chat failed"))
 
@@ -91,10 +92,11 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 		inputEmbedding := []float32{0.1}
 		history := []entity.ChatHistoryEntity{{UserInput: "old q", Response: "old a"}}
 		chatResponse := &entity.ChatHistoryEntity{UserInput: "hello", Response: "answer"}
-		agentMock.EXPECT().EmbedMessage("hello").Return(inputEmbedding, nil)
+		embedQuery := "user input: hello\nassistant response: answer"
+		agentMock.EXPECT().EmbedQuery("hello").Return(inputEmbedding, nil)
 		chatRepoMock.EXPECT().GetUserSimilarChatContext("user-1", inputEmbedding).Return(history, nil)
 		agentMock.EXPECT().Chat("hello", "sys", history).Return(chatResponse, nil)
-		agentMock.EXPECT().EmbedConverastion(chatResponse).Return(nil, errors.New("embed conversation failed"))
+		agentMock.EXPECT().EmbedDocument(embedQuery).Return(nil, errors.New("embed conversation failed"))
 
 		resp, err := u.SendMessageWithHistory("user-1", "hello", "sys")
 
@@ -111,11 +113,12 @@ func TestAIAgentUsecase_SendMessageWithHistory(t *testing.T) {
 		inputEmbedding := []float32{0.1}
 		history := []entity.ChatHistoryEntity{{UserInput: "old q", Response: "old a"}}
 		chatResponse := &entity.ChatHistoryEntity{UserInput: "hello", Response: "answer"}
+		embedQuery := "user input: hello\nassistant response: answer"
 		conversationEmbedding := []float32{0.9}
-		agentMock.EXPECT().EmbedMessage("hello").Return(inputEmbedding, nil)
+		agentMock.EXPECT().EmbedQuery("hello").Return(inputEmbedding, nil)
 		chatRepoMock.EXPECT().GetUserSimilarChatContext("user-1", inputEmbedding).Return(history, nil)
 		agentMock.EXPECT().Chat("hello", "sys", history).Return(chatResponse, nil)
-		agentMock.EXPECT().EmbedConverastion(chatResponse).Return(conversationEmbedding, nil)
+		agentMock.EXPECT().EmbedDocument(embedQuery).Return(conversationEmbedding, nil)
 		repoErr := errors.New("store failed")
 		chatRepoMock.EXPECT().StoreConversation("user-1", chatResponse, conversationEmbedding).Return(nil, repoErr)
 

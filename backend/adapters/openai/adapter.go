@@ -12,11 +12,14 @@ import (
 	"github.com/openai/openai-go/v3/option"
 )
 
-type OpenAIAdapter struct {
-	client          *openai.Client
-	generativeModel string
-	embeddingModel  string
-}
+type (
+	OpenAIAdapter struct {
+		client          *openai.Client
+		generativeModel string
+		embeddingModel  string
+	}
+	EmbedType string
+)
 
 var (
 	temperature   = float64(0.2)
@@ -25,8 +28,8 @@ var (
 )
 
 const (
-	embeddingQueryTaskType     = "search_query: "
-	embeddingRetrievalTaskType = "search_document: "
+	embeddingQueryTaskType     EmbedType = "search_query: "
+	embeddingRetrievalTaskType EmbedType = "search_document: "
 )
 
 type ChatResp struct {
@@ -118,41 +121,25 @@ func (g *OpenAIAdapter) Chat(userInput string, systemPrompt string, history []en
 	}, nil
 }
 
-func (g *OpenAIAdapter) EmbedMessage(t string) ([]float32, error) {
+func (g *OpenAIAdapter) EmbedQuery(in string) ([]float32, error) {
+	return g.embed(in, embeddingQueryTaskType)
+}
+
+func (g *OpenAIAdapter) EmbedDocument(in string) ([]float32, error) {
+	return g.embed(in, embeddingRetrievalTaskType)
+}
+
+func (g *OpenAIAdapter) embed(in string, t EmbedType) ([]float32, error) {
 	result, err := g.client.Embeddings.New(
 		context.Background(),
 		openai.EmbeddingNewParams{
 			Model:      g.embeddingModel,
-			Input:      openai.EmbeddingNewParamsInputUnion{OfString: openai.String(fmt.Sprint(embeddingQueryTaskType, t))},
+			Input:      openai.EmbeddingNewParamsInputUnion{OfString: openai.String(fmt.Sprint(t, in))},
 			Dimensions: openai.Int(embeddingSize),
 		},
 	)
 	if err != nil {
-		return nil, fmt.Errorf("openai embed message: %w", err)
-	}
-
-	f32Embedding := make([]float32, len(result.Data[0].Embedding))
-
-	for i, v := range result.Data[0].Embedding {
-		f32Embedding[i] = float32(v)
-	}
-
-	return f32Embedding, nil
-}
-
-func (g *OpenAIAdapter) EmbedConverastion(h *entity.ChatHistoryEntity) ([]float32, error) {
-	result, err := g.client.Embeddings.New(
-		context.Background(),
-		openai.EmbeddingNewParams{
-			Model: g.embeddingModel,
-			Input: openai.EmbeddingNewParamsInputUnion{OfString: openai.String(
-				fmt.Sprint(embeddingRetrievalTaskType, "user input: ", h.UserInput, "assistant response: %s", h.Response),
-			)},
-			Dimensions: openai.Int(embeddingSize),
-		},
-	)
-	if err != nil {
-		return nil, fmt.Errorf("openai embed coversation: %w", err)
+		return nil, fmt.Errorf("openai generate embedding: %w", err)
 	}
 
 	f32Embedding := make([]float32, len(result.Data[0].Embedding))

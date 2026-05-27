@@ -6,7 +6,9 @@ import (
 	"net/url"
 	"os"
 
+	openai_adapter "ai-agent/adapters/openai"
 	"ai-agent/adapters/secrets"
+	"ai-agent/app"
 	"ai-agent/entity"
 	"ai-agent/usecase"
 
@@ -17,8 +19,6 @@ import (
 	"strings"
 
 	"strconv"
-
-	"ai-agent/adapters/ollama"
 
 	"errors"
 
@@ -96,7 +96,10 @@ func createBooks(cfg *secrets.AppConfig, filepath string) {
 		return
 	}
 	bookRepo := db.NewBookRepository(repository)
-	ollamaClient, err := ollama.NewOllama()
+	ollamaClient, err := openai_adapter.NewOpenAIAdapter(
+		os.Getenv(app.OLLAMA_HOST),
+		os.Getenv(app.OLLAMA_GEN_MODEL_ID),
+		os.Getenv(app.OLLAMA_EMBD_MODEL_ID))
 	if err != nil {
 		log.Printf("Failed to initialize Ollama: %v", err)
 		return
@@ -112,6 +115,8 @@ func createBooks(cfg *secrets.AppConfig, filepath string) {
 		return
 	}
 
+	i := 0
+
 	for {
 		var authors []entity.BookAuthorEntity
 		var categories []entity.BookCategoryEntity
@@ -123,6 +128,10 @@ func createBooks(cfg *secrets.AppConfig, filepath string) {
 			}
 			log.Printf("Failed to Read CSV %s %v", filepath, err)
 			return
+		}
+		i++
+		if i%10 == 0 {
+			log.Printf("Processing document %d", i)
 		}
 
 		y, err := strconv.Atoi(getValueOrDefault(row[8], "2000"))

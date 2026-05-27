@@ -12,11 +12,14 @@ import (
 	"google.golang.org/genai"
 )
 
-type GeminiAdapter struct {
-	client          *genai.Client
-	generativeModel string
-	embeddingModel  string
-}
+type (
+	GeminiAdapter struct {
+		client          *genai.Client
+		generativeModel string
+		embeddingModel  string
+	}
+	EmbedType string
+)
 
 var (
 	temperature   = float32(0.2)
@@ -25,8 +28,8 @@ var (
 )
 
 const (
-	embeddingQeueryTaskType    = "RETRIEVAL_QUERY"
-	embeddingRetrievalTaskType = "RETRIEVAL_DOCUMENT"
+	embeddingQueryTaskType     EmbedType = "RETRIEVAL_QUERY"
+	embeddingRetrievalTaskType EmbedType = "RETRIEVAL_DOCUMENT"
 )
 
 func NewGeminiAdapter(gen, embd string, cfg *secrets.AppConfig) (*GeminiAdapter, error) {
@@ -105,42 +108,32 @@ func (g *GeminiAdapter) Chat(userInput string, systemPrompt string, history []en
 	}, nil
 }
 
-func (g *GeminiAdapter) EmbedMessage(t string) ([]float32, error) {
-	result, err := g.client.Models.EmbedContent(
-		context.Background(),
-		g.embeddingModel,
-		[]*genai.Content{
-			genai.NewContentFromText(t, genai.RoleUser),
-		},
-		&genai.EmbedContentConfig{
-			OutputDimensionality: &embeddingSize,
-			TaskType:             embeddingQeueryTaskType,
-		},
-	)
-	if err != nil {
-		return nil, fmt.Errorf("genai embed message: %w", err)
-	}
-
-	embedding := result.Embeddings[0]
-
-	return embedding.Values, nil
+func (g *GeminiAdapter) EmbedQuery(in string) ([]float32, error) {
+	return g.embed(in, embeddingQueryTaskType)
 }
 
-func (g *GeminiAdapter) EmbedConverastion(h *entity.ChatHistoryEntity) ([]float32, error) {
+func (g *GeminiAdapter) EmbedDocument(in string) ([]float32, error) {
+	return g.embed(in, embeddingRetrievalTaskType)
+}
+
+func (g *GeminiAdapter) embed(in string, t EmbedType) ([]float32, error) {
 	result, err := g.client.Models.EmbedContent(
 		context.Background(),
 		g.embeddingModel,
 		[]*genai.Content{
-			genai.NewContentFromText(h.UserInput, genai.RoleUser),
-			genai.NewContentFromText(h.Response, genai.RoleUser),
+			{
+				Parts: []*genai.Part{
+					genai.NewPartFromText(in),
+				},
+			},
 		},
 		&genai.EmbedContentConfig{
 			OutputDimensionality: &embeddingSize,
-			TaskType:             embeddingRetrievalTaskType,
+			TaskType:             string(t),
 		},
 	)
 	if err != nil {
-		return nil, fmt.Errorf("genai embed conversation: %w", err)
+		return nil, fmt.Errorf("genai embedding: %w", err)
 	}
 
 	embedding := result.Embeddings[0]

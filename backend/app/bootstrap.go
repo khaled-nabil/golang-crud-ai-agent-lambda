@@ -5,7 +5,6 @@ import (
 	"os"
 
 	"ai-agent/adapters/gemini"
-	"ai-agent/adapters/ollama"
 	openai_adapter "ai-agent/adapters/openai"
 	"ai-agent/adapters/secrets"
 	"ai-agent/handler"
@@ -70,11 +69,6 @@ func NewEngine() (*gin.Engine, error) {
 
 	}
 
-	ollamaClient, err := ollama.NewOllama()
-	if err != nil {
-		return nil, fmt.Errorf("failed to initialize Ollama: %w", err)
-	}
-
 	repository, err := db.NewPostgresRepo(appConfig)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize DB: %w", err)
@@ -85,7 +79,7 @@ func NewEngine() (*gin.Engine, error) {
 	domainRepo := db.NewDomainRepository(repository)
 
 	agentUsecase := usecase.NewAIAgentUsecase(llmClient, chatRepo)
-	bookUsecase := usecase.NewBookUsecase(ollamaClient, bookRepo)
+	bookUsecase := usecase.NewBookUsecase(llmClient, bookRepo)
 	domainUsecase := usecase.NewDomainUsecase(domainRepo)
 	errorHandler := usecase.NewErrorHandler()
 
