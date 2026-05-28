@@ -49,9 +49,13 @@ resource "aws_lambda_function" "ai_lambda_function" {
 
   environment {
     variables = {
-      SECRETS_ARN = var.secrets_arn
-      GIN_MODE    = var.gin_mode
-      OLLAMA_HOST = var.ollama_host
+      SECRETS_ARN          = var.secrets_arn
+      GIN_MODE             = var.gin_mode
+      OLLAMA_HOST          = var.ollama_host
+      OLLAMA_GEN_MODEL_ID  = var.ollama_generative_model_id
+      OLLAMA_EMBD_MODEL_ID = var.ollama_embedding_model_id
+      GEMINI_GEN_MODEL_ID  = var.gemini_generative_model_id
+      GEMINI_EMBD_MODEL_ID = var.gemini_embedding_model_id
     }
   }
 

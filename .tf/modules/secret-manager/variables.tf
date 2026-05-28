@@ -27,12 +27,6 @@ variable "gemini_api_key" {
   sensitive   = true
 }
 
-variable "model_id" {
-  description = "Model ID"
-  type        = string
-  default     = "gemini-1.5-flash"
-}
-
 variable "db_host" {
   description = "DB host"
   type        = string

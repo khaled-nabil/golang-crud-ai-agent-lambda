@@ -26,21 +26,46 @@ The system is built to be extensible, so more domains can be added over time (fo
 
 This project is a serverless AI agent built with Go and deployed on AWS Lambda using [Lambda Adapter Layer](https://github.com/awslabs/aws-lambda-web-adapter). This removes the need for an always-on server, supports scale-on-demand infrastructure, and shifts costs to a per-invocation model. Thanks to the Lambda adapter, the service can also run as a regular web service (for example in Docker or Kubernetes).
 
-It uses the Gin framework for routing and integrates with Google's Gemini AI model, but the AI Interface can be extended and integrated with other AI models as well.
+It uses the Gin framework for routing. Generative AI and embeddings are provided by **either** a self-hosted [Ollama](https://ollama.com/) instance (local machine or remote server) **or** the Google Gemini SDK as a fallback when Ollama is unavailable. Only one of these providers needs to be configured for the conversational agent; the `AgentAdapter` interface can be extended for other models.
 
+### AI providers
+
+At bootstrap, the backend selects a single conversational provider:
+
+| Provider | When used | Default models |
+|----------|-----------|----------------|
+| **Ollama** (preferred) | `OLLAMA_HOST` is set and the Ollama OpenAI-compatible API is reachable | `gemma4:e4b` (chat / reasoning), `nomic-embed-text` (embeddings) |
+| **Gemini** (fallback) | Ollama is not configured or initialization fails | From Secrets Manager (`MODEL_ID`, e.g. `gemini-1.5-flash`) and `gemini-embedding-001` for embeddings |
+
+Ollama is **not** provisioned by Terraform. Run it on your laptop, a VM, or any host reachable from Lambda (or your local Go process), pull the models above, then point the app at that host.
+
+For deployed infrastructure, set the Terraform variable `ollama_host` (passed to Lambda as `OLLAMA_HOST`) in `variables.tf`. For local development, set the `OLLAMA_HOST` environment variable (see [backend/.env.example](backend/.env.example)).
+
+Example:
+
+```bash
+# Terraform (AWS or LocalStack)
+terraform apply -var='ollama_host=http://203.0.113.10:11434'
+
+# Local Go process
+export OLLAMA_HOST=http://localhost:11434
+```
+
+If you rely on Gemini instead, leave `ollama_host` unset (or empty `OLLAMA_HOST` locally) and provide a valid `gemini_api_key` in Terraform / Secrets Manager.
 
 ## Diagram
 
 ```mermaid
 graph TD
     Client["Browser / Client"]
+    Ollama["Ollama (local or remote)"]
     CDN["CloudFront Distribution"]
     S3["S3: Frontend Static Assets"]
     Gateway["API Gateway (/local stage)"]
     OAuth["OAuth Service"]
     Secrets["Secrets Manager"]
- 
-    subgraph AWS ["Localstack/AWS"]
+
+    subgraph AWS ["LocalStack / AWS"]
         CDN
         S3
         Gateway
@@ -50,8 +75,6 @@ graph TD
         subgraph Network["VPC"]
             subgraph PrivateSubnets["Private Subnets"]
                 AIKB["Lambda: AI Knowledge Base"]
-                Ollama["ECS Fargate: Ollama"]
-                SD["Service Discovery (Cloud Map DNS)"]
                 DB_Box["RDS Postgres (pgvector)"]
             end
         end
@@ -63,8 +86,7 @@ graph TD
     Gateway --> OAuth
     Gateway --> AIKB
     AIKB --> Secrets
-    AIKB --> SD
-    SD --> Ollama
+    AIKB -->|OLLAMA_HOST| Ollama
     AIKB --> DB_Box
 ```
 ## Technical Features
@@ -73,12 +95,12 @@ graph TD
 - RESTful API built with Gin.
 - Static frontend hosting on S3 + CloudFront.
 - Unified entrypoint via CloudFront (`/*` to frontend, `/api/*` to API Gateway).
-- Integration with Google Gemini AI model for conversational capabilities.
+- Ollama (local or remote) for chat, reasoning, and embeddings by default; Gemini SDK as fallback when Ollama is unavailable.
 - Dependency injection using Google Wire.
 
 ## Features
 
-- Basic conversational AI functionality (using Gemini).
+- Basic conversational AI functionality (Ollama by default, or Gemini when Ollama is not available).
 - Maintains user conversation history in Postgres/pgvector.
 - Retrieves user related context using hybrid RAG, by applying Vector Cosine Similarity and BM25 search, as user conversational history is stored as Embeddings.
 
@@ -102,7 +124,8 @@ Instead of using multiple endpoints per domain, the plan is to expose MCP server
 - AWS account and AWS CLI v2
 - AWS Secrets Manager
 - LocalStack Ultimate (for local AWS emulation)
-- Google Gemini API Key
+- [Ollama](https://ollama.com/) running locally or on a remote host (recommended), **or** a Google Gemini API key as fallback
+- Models for Ollama: `gemma4:e4b`, `nomic-embed-text` (`ollama pull gemma4:e4b` and `ollama pull nomic-embed-text`)
 
 
 > [!TIP]
@@ -118,21 +141,25 @@ Instead of using multiple endpoints per domain, the plan is to expose MCP server
   ```bash
   make init
   ```
-3. Plan and apply Terraform changes using your AWS profile (infrastructure only):
+3. Run Ollama locally or on a remote server, pull the default models, and note its base URL (for example `http://localhost:11434` or `http://your-server:11434`).
+
+4. Plan and apply Terraform changes using your AWS profile (infrastructure only). Set `ollama_host` to your Ollama base URL so Lambda receives `OLLAMA_HOST`:
   ```bash
   AWS_PROFILE="PROFILE_NAME" make plan
-  AWS_PROFILE="PROFILE_NAME" make apply
+  AWS_PROFILE="PROFILE_NAME" make apply -var='ollama_host=http://YOUR_OLLAMA_HOST:11434'
   ```
+  Omit `-var='ollama_host=...'` only if you intend to use Gemini alone (set `gemini_api_key` accordingly).
+
   Terraform uses a local placeholder bootstrap at `.tf/assets/lambda/bootstrap.zip` only for initial Lambda creation.
   After creation, Lambda code fields are ignored by Terraform to avoid overwriting binaries deployed through Makefile/CI.
 
-4. Deploy backend Lambda code separately via Makefile:
+5. Deploy backend Lambda code separately via Makefile:
    ```bash
    AWS_PROFILE="PROFILE_NAME" make deploy-lambda
    ```
    Terraform provisions the Lambda resource, while this command builds and uploads the Go artifact.
 
-5. Verify frontend/backend edge endpoints created by Terraform:
+6. Verify frontend/backend edge endpoints created by Terraform:
    ```bash
    cd .tf
    terraform output -raw frontend_bucket_name
@@ -141,7 +168,7 @@ Instead of using multiple endpoints per domain, the plan is to expose MCP server
    ```
    `frontend_cloudfront_domain_name` is the public app entrypoint. CloudFront serves frontend files from S3 and forwards `/api/*` to API Gateway.
 
-6. <a name="rds-migrations"></a>Run database migrations (first time or whenever DB schema changes).
+7. <a name="rds-migrations"></a>Run database migrations (first time or whenever DB schema changes).
 
    You can either use VSCode or run the migrate command directly.
 
@@ -182,7 +209,7 @@ Instead of using multiple endpoints per domain, the plan is to expose MCP server
 
 After migrations complete successfully, the backend schema is ready.
 
-7. ***[OPTIONAL]*** Load mock books data. To enable book recommendations, run migrations again with insertion env vars:
+8. ***[OPTIONAL]*** Load mock books data. To enable book recommendations, run migrations again with insertion env vars:
 
 ```bash
 SECRETS_ARN="ai-agent-prod-secret-secrets" \
@@ -193,7 +220,7 @@ DB_INSERTION_FILEPATH="$(pwd)/backend/migrations/data/books.csv" \
 go run ./backend/cmd/migrate
 ```
 
-8. Deploy frontend static artifacts to the provisioned S3 bucket:
+9. Deploy frontend static artifacts to the provisioned S3 bucket:
 ```bash
 # Build frontend
 cd frontend
@@ -209,20 +236,22 @@ After upload, open `https://$(cd .tf && terraform output -raw frontend_cloudfron
 
 You can run the full stack locally using LocalStack to emulate AWS services. Start LocalStack via CLI using `make localstack`; this enables persistence so data survives restarts.
 
-1. After setting up LocalStack credentials/profile, create the infrastructure with the helper targets (which use `tflocal`):
+1. Start Ollama (local or remote) and ensure `gemma4:e4b` and `nomic-embed-text` are available.
+
+2. After setting up LocalStack credentials/profile, create the infrastructure with the helper targets (which use `tflocal`). Pass your Ollama URL via `ollama_host`:
    ```bash
     make linit
     make lplan
-    make lapply
+    make lapply -var='ollama_host=http://localhost:11434'
    ```
 
 > [!TIP]
 > You can plan and apply to local in the same command by using `make ldeploy`
 
 
-2. Run database migrations using [the steps above](#rds-migrations)
+3. Run database migrations using [the steps above](#rds-migrations)
 
-3. Call the API via REST (API Gateway)
+4. Call the API via REST (API Gateway)
    The stack exposes the Lambda through API Gateway. Get the base URL from Terraform (run from the project root). LocalStack uses the `/_aws/execute-api/<api_id>/<stage>` path:
    ```bash
    cd .tf && tflocal output -raw localstack_invoke_url
@@ -240,7 +269,7 @@ You can run the full stack locally using LocalStack to emulate AWS services. Sta
 
 ### Running Locally for Development
 
-After running LocalStack, you can run the Go application directly on your machine. To bootstrap against AWS/LocalStack resources, provide `SECRETS_ARN` when starting the app.
+After running LocalStack, you can run the Go application directly on your machine. To bootstrap against AWS/LocalStack resources, provide `SECRETS_ARN` when starting the app. Set `OLLAMA_HOST` to your local or remote Ollama instance (same URL you use for Terraform's `ollama_host`). If Ollama is not reachable, the app falls back to Gemini using credentials from Secrets Manager.
 
 Because this project uses [aws-lambda-web-adapter](https://github.com/awslabs/aws-lambda-web-adapter), the service can run standalone as an HTTP server and not only as Lambda.
 
@@ -262,7 +291,8 @@ Adapt the config below to your environment variables.
       "program": "${workspaceFolder}/backend/cmd/main.go",
       "env": {
         "SECRETS_ARN": "ai-agent-dev-secret-secrets",
-        "GIN_MODE": "debug"
+        "GIN_MODE": "debug",
+        "OLLAMA_HOST": "http://localhost:11434"
       }
     }
   ]

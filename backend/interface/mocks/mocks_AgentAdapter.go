@@ -111,108 +111,46 @@ func (_c *MockAgentAdapter_Chat_Call) RunAndReturn(run func(userInput string, sy
 	return _c
 }
 
-// EmbedConverastion provides a mock function for the type MockAgentAdapter
-func (_mock *MockAgentAdapter) EmbedConverastion(h *entity.ChatHistoryEntity) ([]float32, error) {
-	ret := _mock.Called(h)
+// EmbedDocument provides a mock function for the type MockAgentAdapter
+func (_mock *MockAgentAdapter) EmbedDocument(t string) ([]float32, error) {
+	ret := _mock.Called(t)
 
 	if len(ret) == 0 {
-		panic("no return value specified for EmbedConverastion")
-	}
-
-	var r0 []float32
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(*entity.ChatHistoryEntity) ([]float32, error)); ok {
-		return returnFunc(h)
-	}
-	if returnFunc, ok := ret.Get(0).(func(*entity.ChatHistoryEntity) []float32); ok {
-		r0 = returnFunc(h)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]float32)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(*entity.ChatHistoryEntity) error); ok {
-		r1 = returnFunc(h)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockAgentAdapter_EmbedConverastion_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'EmbedConverastion'
-type MockAgentAdapter_EmbedConverastion_Call struct {
-	*mock.Call
-}
-
-// EmbedConverastion is a helper method to define mock.On call
-//   - h *entity.ChatHistoryEntity
-func (_e *MockAgentAdapter_Expecter) EmbedConverastion(h interface{}) *MockAgentAdapter_EmbedConverastion_Call {
-	return &MockAgentAdapter_EmbedConverastion_Call{Call: _e.mock.On("EmbedConverastion", h)}
-}
-
-func (_c *MockAgentAdapter_EmbedConverastion_Call) Run(run func(h *entity.ChatHistoryEntity)) *MockAgentAdapter_EmbedConverastion_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 *entity.ChatHistoryEntity
-		if args[0] != nil {
-			arg0 = args[0].(*entity.ChatHistoryEntity)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockAgentAdapter_EmbedConverastion_Call) Return(float32s []float32, err error) *MockAgentAdapter_EmbedConverastion_Call {
-	_c.Call.Return(float32s, err)
-	return _c
-}
-
-func (_c *MockAgentAdapter_EmbedConverastion_Call) RunAndReturn(run func(h *entity.ChatHistoryEntity) ([]float32, error)) *MockAgentAdapter_EmbedConverastion_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// EmbedMessage provides a mock function for the type MockAgentAdapter
-func (_mock *MockAgentAdapter) EmbedMessage(text string) ([]float32, error) {
-	ret := _mock.Called(text)
-
-	if len(ret) == 0 {
-		panic("no return value specified for EmbedMessage")
+		panic("no return value specified for EmbedDocument")
 	}
 
 	var r0 []float32
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(string) ([]float32, error)); ok {
-		return returnFunc(text)
+		return returnFunc(t)
 	}
 	if returnFunc, ok := ret.Get(0).(func(string) []float32); ok {
-		r0 = returnFunc(text)
+		r0 = returnFunc(t)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]float32)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
-		r1 = returnFunc(text)
+		r1 = returnFunc(t)
 	} else {
 		r1 = ret.Error(1)
 	}
 	return r0, r1
 }
 
-// MockAgentAdapter_EmbedMessage_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'EmbedMessage'
-type MockAgentAdapter_EmbedMessage_Call struct {
+// MockAgentAdapter_EmbedDocument_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'EmbedDocument'
+type MockAgentAdapter_EmbedDocument_Call struct {
 	*mock.Call
 }
 
-// EmbedMessage is a helper method to define mock.On call
-//   - text string
-func (_e *MockAgentAdapter_Expecter) EmbedMessage(text interface{}) *MockAgentAdapter_EmbedMessage_Call {
-	return &MockAgentAdapter_EmbedMessage_Call{Call: _e.mock.On("EmbedMessage", text)}
+// EmbedDocument is a helper method to define mock.On call
+//   - t string
+func (_e *MockAgentAdapter_Expecter) EmbedDocument(t interface{}) *MockAgentAdapter_EmbedDocument_Call {
+	return &MockAgentAdapter_EmbedDocument_Call{Call: _e.mock.On("EmbedDocument", t)}
 }
 
-func (_c *MockAgentAdapter_EmbedMessage_Call) Run(run func(text string)) *MockAgentAdapter_EmbedMessage_Call {
+func (_c *MockAgentAdapter_EmbedDocument_Call) Run(run func(t string)) *MockAgentAdapter_EmbedDocument_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
@@ -225,12 +163,74 @@ func (_c *MockAgentAdapter_EmbedMessage_Call) Run(run func(text string)) *MockAg
 	return _c
 }
 
-func (_c *MockAgentAdapter_EmbedMessage_Call) Return(float32s []float32, err error) *MockAgentAdapter_EmbedMessage_Call {
+func (_c *MockAgentAdapter_EmbedDocument_Call) Return(float32s []float32, err error) *MockAgentAdapter_EmbedDocument_Call {
 	_c.Call.Return(float32s, err)
 	return _c
 }
 
-func (_c *MockAgentAdapter_EmbedMessage_Call) RunAndReturn(run func(text string) ([]float32, error)) *MockAgentAdapter_EmbedMessage_Call {
+func (_c *MockAgentAdapter_EmbedDocument_Call) RunAndReturn(run func(t string) ([]float32, error)) *MockAgentAdapter_EmbedDocument_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// EmbedQuery provides a mock function for the type MockAgentAdapter
+func (_mock *MockAgentAdapter) EmbedQuery(t string) ([]float32, error) {
+	ret := _mock.Called(t)
+
+	if len(ret) == 0 {
+		panic("no return value specified for EmbedQuery")
+	}
+
+	var r0 []float32
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(string) ([]float32, error)); ok {
+		return returnFunc(t)
+	}
+	if returnFunc, ok := ret.Get(0).(func(string) []float32); ok {
+		r0 = returnFunc(t)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]float32)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(string) error); ok {
+		r1 = returnFunc(t)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockAgentAdapter_EmbedQuery_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'EmbedQuery'
+type MockAgentAdapter_EmbedQuery_Call struct {
+	*mock.Call
+}
+
+// EmbedQuery is a helper method to define mock.On call
+//   - t string
+func (_e *MockAgentAdapter_Expecter) EmbedQuery(t interface{}) *MockAgentAdapter_EmbedQuery_Call {
+	return &MockAgentAdapter_EmbedQuery_Call{Call: _e.mock.On("EmbedQuery", t)}
+}
+
+func (_c *MockAgentAdapter_EmbedQuery_Call) Run(run func(t string)) *MockAgentAdapter_EmbedQuery_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 string
+		if args[0] != nil {
+			arg0 = args[0].(string)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAgentAdapter_EmbedQuery_Call) Return(float32s []float32, err error) *MockAgentAdapter_EmbedQuery_Call {
+	_c.Call.Return(float32s, err)
+	return _c
+}
+
+func (_c *MockAgentAdapter_EmbedQuery_Call) RunAndReturn(run func(t string) ([]float32, error)) *MockAgentAdapter_EmbedQuery_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -3,7 +3,6 @@ package secrets
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"os"
 
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -13,7 +12,6 @@ import (
 type (
 	AppConfig struct {
 		GeminiAPIKey string `json:"GEMINI_API_KEY"`
-		ModelID      string `json:"MODEL_ID"`
 		DBHost       string `json:"DB_HOST"`
 		DBPort       string `json:"DB_PORT"`
 		DBName       string `json:"DB_NAME"`
@@ -52,8 +50,6 @@ func loadSecrets() (*AppConfig, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	fmt.Printf("Successfully loaded secrets: %+v\n", appConfig)
 
 	return &appConfig, nil
 }

@@ -7,6 +7,7 @@ import (
 
 	"ai-agent/repositories/db/repo_dto"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/pgvector/pgvector-go"
 )
@@ -29,7 +30,7 @@ func NewChatRepository(db *PostgresRepo) *ChatRepository {
 func (r *ChatRepository) StoreConversation(userID string, h *entity.ChatHistoryEntity, embedding []float32) (*entity.ChatHistoryEntity, error) {
 	ctx := context.Background()
 
-	var chat repo_dto.ChatDTO
+	var chat repo_dto.ChatModel
 
 	chatQuery := fmt.Sprintf(`
         INSERT INTO %s (user_id, message, response, embedding, created_at) 
@@ -41,7 +42,7 @@ func (r *ChatRepository) StoreConversation(userID string, h *entity.ChatHistoryE
 		QueryRow(ctx, chatQuery, userID, h.UserInput, h.Response, pgvector.NewVector(embedding)).
 		Scan(&chat.ID, &chat.UserID, &chat.Message, &chat.Response, &chat.CreateAt)
 	if err != nil {
-		return nil, fmt.Errorf("failed to insert chat: %w", err)
+		return nil, fmt.Errorf("chat repo insert chat row: %w", err)
 	}
 
 	return chat.ChatToHistoryContext(), nil
@@ -55,7 +56,7 @@ func (r *ChatRepository) GetUserHistory(id string) ([]entity.ChatHistoryEntity, 
 	WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2
 	`, chatTable)
 
-	var chats []repo_dto.ChatDTO
+	var chats []repo_dto.ChatModel
 
 	q, err := r.agent.Query(ctx, query, id, chatQueryLimit)
 	if err != nil {
@@ -64,7 +65,7 @@ func (r *ChatRepository) GetUserHistory(id string) ([]entity.ChatHistoryEntity, 
 	defer q.Close()
 
 	for q.Next() {
-		var chat repo_dto.ChatDTO
+		var chat repo_dto.ChatModel
 		if err := q.Scan(
 			&chat.ID,
 			&chat.UserID,
@@ -82,23 +83,21 @@ func (r *ChatRepository) GetUserHistory(id string) ([]entity.ChatHistoryEntity, 
 	return repo_dto.ChatListToHistoryContextList(chats), nil
 }
 
-func (r *ChatRepository) GetUserSimilarDocuments(userID string, embedding []float32) ([]entity.ChatHistoryEntity, error) {
+func (r *ChatRepository) GetUserSimilarChatContext(userID string, embedding []float32) ([]entity.ChatHistoryEntity, error) {
 	ctx := context.Background()
 
 	vec := pgvector.NewVector(embedding)
 
 	query := fmt.Sprintf(`
         SELECT 
-            id
+            id,
 			user_id,
             message,
             response,
-            (embedding <=> $2) AS vector_distance,
 			created_at
         FROM %s 
         WHERE user_id = $1 
-        AND vector_distance <= 0.5
-        ORDER BY vector_distance ASC
+        ORDER BY (embedding <=> $2) ASC
         LIMIT $3`, chatTable)
 
 	rows, err := r.agent.Query(ctx, query, userID, vec, chatQueryLimit)
@@ -107,21 +106,9 @@ func (r *ChatRepository) GetUserSimilarDocuments(userID string, embedding []floa
 	}
 	defer rows.Close()
 
-	var history []repo_dto.ChatDTO
-	for rows.Next() {
-		var h repo_dto.ChatDTO
-		var _vector_distance float32
-		if err := rows.Scan(
-			&h.ID,
-			&h.UserID,
-			&h.Message,
-			&h.Response,
-			&_vector_distance,
-			&h.CreateAt,
-		); err != nil {
-			return nil, fmt.Errorf("scan failed: %w", err)
-		}
-		history = append(history, h)
+	history, err := pgx.CollectRows(rows, pgx.RowToStructByNameLax[repo_dto.ChatModel])
+	if err != nil {
+		return nil, fmt.Errorf("collect history rows: %w", err)
 	}
 
 	return repo_dto.ChatListToHistoryContextList(history), rows.Err()

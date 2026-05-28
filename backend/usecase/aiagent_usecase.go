@@ -17,12 +17,12 @@ func NewAIAgentUsecase(agent _interface.AgentAdapter, cr _interface.ChatRepo) *A
 }
 
 func (s *AIAgentUsecase) SendMessageWithHistory(userID, message, sysIns string) (string, error) {
-	embeddedInput, err := s.agent.EmbedMessage(message)
+	embeddedInput, err := s.agent.EmbedQuery(message)
 	if err != nil {
 		return "", fmt.Errorf("failed to embed user input: %w", err)
 	}
 
-	similarDocuments, err := s.cr.GetUserSimilarDocuments(userID, embeddedInput)
+	similarDocuments, err := s.cr.GetUserSimilarChatContext(userID, embeddedInput)
 	if err != nil {
 		return "", fmt.Errorf("failed to retrieve user similar documents: %w", err)
 	}
@@ -38,7 +38,10 @@ func (s *AIAgentUsecase) SendMessageWithHistory(userID, message, sysIns string) 
 	 * - embed seperately, and later insert into two vector columns
 	 * - use LLM to pull insights and important content from messages and insert as one
 	 */
-	embeddedConversation, err := s.agent.EmbedConverastion(r)
+	embeddedConversation, err := s.agent.EmbedDocument(
+		fmt.Sprintf("user input: %s\nassistant response: %s",
+			r.UserInput,
+			r.Response))
 	if err != nil {
 		return "", fmt.Errorf("failed to embed conversation: %w", err)
 	}

@@ -8,17 +8,17 @@ import (
 
 type (
 	BookUsecase struct {
-		em _interface.EmbeddingModel
+		em _interface.AgentAdapter
 		cr _interface.BookRepo
 	}
 )
 
-func NewBookUsecase(em _interface.EmbeddingModel, cr _interface.BookRepo) *BookUsecase {
+func NewBookUsecase(em _interface.AgentAdapter, cr _interface.BookRepo) *BookUsecase {
 	return &BookUsecase{em, cr}
 }
 
 func (b *BookUsecase) Insert(book *entity.BookEntity) error {
-	embedding, err := b.em.EmbedSearchDocument(fmt.Sprintf("title: %s.\nsubtitle: %s.\ndescription: %s.\nby: %s.\ncategory: %s.", book.Title, book.Subtitle, book.Description, book.GetAuthorNames(), book.GetCategoryNames()))
+	embedding, err := b.em.EmbedDocument(fmt.Sprintf("title: %s.\nsubtitle: %s.\ndescription: %s.\nby: %s.\ncategory: %s.", book.Title, book.Subtitle, book.Description, book.GetAuthorNames(), book.GetCategoryNames()))
 	if err != nil {
 		return err
 	}
@@ -29,7 +29,7 @@ func (b *BookUsecase) Insert(book *entity.BookEntity) error {
 }
 
 func (b *BookUsecase) SearchForRelevantBooksByUserQuery(query string) ([]entity.BookEntity, error) {
-	embedding, err := b.em.EmbedSearchQuery(query)
+	embedding, err := b.em.EmbedQuery(query)
 	if err != nil {
 		return nil, err
 	}

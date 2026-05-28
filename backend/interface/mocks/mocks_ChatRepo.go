@@ -99,12 +99,12 @@ func (_c *MockChatRepo_GetUserHistory_Call) RunAndReturn(run func(id string) ([]
 	return _c
 }
 
-// GetUserSimilarDocuments provides a mock function for the type MockChatRepo
-func (_mock *MockChatRepo) GetUserSimilarDocuments(userID string, embedding []float32) ([]entity.ChatHistoryEntity, error) {
+// GetUserSimilarChatContext provides a mock function for the type MockChatRepo
+func (_mock *MockChatRepo) GetUserSimilarChatContext(userID string, embedding []float32) ([]entity.ChatHistoryEntity, error) {
 	ret := _mock.Called(userID, embedding)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetUserSimilarDocuments")
+		panic("no return value specified for GetUserSimilarChatContext")
 	}
 
 	var r0 []entity.ChatHistoryEntity
@@ -127,19 +127,19 @@ func (_mock *MockChatRepo) GetUserSimilarDocuments(userID string, embedding []fl
 	return r0, r1
 }
 
-// MockChatRepo_GetUserSimilarDocuments_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUserSimilarDocuments'
-type MockChatRepo_GetUserSimilarDocuments_Call struct {
+// MockChatRepo_GetUserSimilarChatContext_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUserSimilarChatContext'
+type MockChatRepo_GetUserSimilarChatContext_Call struct {
 	*mock.Call
 }
 
-// GetUserSimilarDocuments is a helper method to define mock.On call
+// GetUserSimilarChatContext is a helper method to define mock.On call
 //   - userID string
 //   - embedding []float32
-func (_e *MockChatRepo_Expecter) GetUserSimilarDocuments(userID interface{}, embedding interface{}) *MockChatRepo_GetUserSimilarDocuments_Call {
-	return &MockChatRepo_GetUserSimilarDocuments_Call{Call: _e.mock.On("GetUserSimilarDocuments", userID, embedding)}
+func (_e *MockChatRepo_Expecter) GetUserSimilarChatContext(userID interface{}, embedding interface{}) *MockChatRepo_GetUserSimilarChatContext_Call {
+	return &MockChatRepo_GetUserSimilarChatContext_Call{Call: _e.mock.On("GetUserSimilarChatContext", userID, embedding)}
 }
 
-func (_c *MockChatRepo_GetUserSimilarDocuments_Call) Run(run func(userID string, embedding []float32)) *MockChatRepo_GetUserSimilarDocuments_Call {
+func (_c *MockChatRepo_GetUserSimilarChatContext_Call) Run(run func(userID string, embedding []float32)) *MockChatRepo_GetUserSimilarChatContext_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 string
 		if args[0] != nil {
@@ -157,12 +157,12 @@ func (_c *MockChatRepo_GetUserSimilarDocuments_Call) Run(run func(userID string,
 	return _c
 }
 
-func (_c *MockChatRepo_GetUserSimilarDocuments_Call) Return(chatHistoryEntitys []entity.ChatHistoryEntity, err error) *MockChatRepo_GetUserSimilarDocuments_Call {
+func (_c *MockChatRepo_GetUserSimilarChatContext_Call) Return(chatHistoryEntitys []entity.ChatHistoryEntity, err error) *MockChatRepo_GetUserSimilarChatContext_Call {
 	_c.Call.Return(chatHistoryEntitys, err)
 	return _c
 }
 
-func (_c *MockChatRepo_GetUserSimilarDocuments_Call) RunAndReturn(run func(userID string, embedding []float32) ([]entity.ChatHistoryEntity, error)) *MockChatRepo_GetUserSimilarDocuments_Call {
+func (_c *MockChatRepo_GetUserSimilarChatContext_Call) RunAndReturn(run func(userID string, embedding []float32) ([]entity.ChatHistoryEntity, error)) *MockChatRepo_GetUserSimilarChatContext_Call {
 	_c.Call.Return(run)
 	return _c
 }

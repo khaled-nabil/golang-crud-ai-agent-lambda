@@ -9,7 +9,7 @@ import (
 )
 
 type (
-	BookDTO struct {
+	BookModel struct {
 		ID          *pgtype.UUID `json:"id,omitempty"`
 		Title       string       `json:"title"`
 		Subtitle    string       `json:"subtitle,omitempty"`
@@ -23,28 +23,28 @@ type (
 		CreatedAt   *time.Time   `json:"created_at,omitempty"`
 	}
 
-	BookAuthorDTO struct {
+	BookAuthorModel struct {
 		ID   *pgtype.UUID `json:"id,omitempty"`
 		Name string       `json:"name"`
 	}
 
-	BookCategoryDTO struct {
+	BookCategoryModel struct {
 		ID   *pgtype.UUID `json:"id,omitempty"`
 		Name string       `json:"name"`
 	}
 
-	BookAuthorMapDTO struct {
+	BookAuthorMapModel struct {
 		BookID   *pgtype.UUID `json:"book_id"`
 		AuthorID *pgtype.UUID `json:"author_id"`
 	}
 
-	BookCategoryMapDTO struct {
+	BookCategoryMapModel struct {
 		BookID     *pgtype.UUID `json:"book_id"`
 		CategoryID *pgtype.UUID `json:"category_id"`
 	}
 )
 
-func (b *BookDTO) ToBookEntity(authors []BookAuthorDTO, categories []BookCategoryDTO) *entity.BookEntity {
+func (b *BookModel) ToBookEntity(authors []BookAuthorModel, categories []BookCategoryModel) *entity.BookEntity {
 	id := uuid.UUID(b.ID.Bytes)
 	var a []entity.BookAuthorEntity
 	var c []entity.BookCategoryEntity

@@ -7,8 +7,8 @@ import (
 type (
 	AgentAdapter interface {
 		Chat(userInput string, systemPrompt string, h []entity.ChatHistoryEntity) (*entity.ChatHistoryEntity, error)
-		EmbedMessage(text string) ([]float32, error)
-		EmbedConverastion(h *entity.ChatHistoryEntity) ([]float32, error)
+		EmbedQuery(t string) ([]float32, error)
+		EmbedDocument(t string) ([]float32, error)
 		RecommendBookFromList(userPrompt, systemPrompt string, b []entity.BookEntity) (*entity.BookRecommendationEntity, error)
 	}
 

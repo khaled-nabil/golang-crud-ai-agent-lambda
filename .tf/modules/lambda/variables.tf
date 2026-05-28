@@ -52,12 +52,6 @@ variable "aws_region" {
   type        = string
 }
 
-variable "ollama_host" {
-  description = "Ollama server host URL."
-  type        = string
-  default     = "http://ollama:11434"
-}
-
 variable "vpc_subnet_ids" {
   description = "List of subnet IDs for the Lambda function VPC configuration."
   type        = list(string)
@@ -68,4 +62,33 @@ variable "vpc_security_group_ids" {
   description = "List of security group IDs for the Lambda function VPC configuration."
   type        = list(string)
   default     = []
+}
+
+variable "ollama_host" {
+  description = "Ollama server host URL."
+  type        = string
+}
+
+variable "ollama_generative_model_id" {
+  description = "Ollama Generative Model ID"
+  type        = string
+  default     = "gemma4:e4b"
+}
+
+variable "ollama_embedding_model_id" {
+  description = "Ollama Emeddings Model ID"
+  type        = string
+  default     = "nomic-embed-text"
+}
+
+variable "gemini_generative_model_id" {
+  description = "Gemini Generative Model ID"
+  type        = string
+  default     = "gemini-1.5-flash"
+}
+
+variable "gemini_embedding_model_id" {
+  description = "Gemini Emeddings Model ID"
+  type        = string
+  default     = "gemini-embedding-001"
 }
